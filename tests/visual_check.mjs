@@ -396,7 +396,7 @@ async function runWidth(browser, width, port) {
     await page.locator("button[aria-label^='Spoznajte']").nth(1).click();
     await page.waitForTimeout(1100);
     const srcAfter = await page.evaluate(() => document.querySelector("#team img").getAttribute("src"));
-    if (!srcAfter.includes("meet_the_team_marko")) rec.problems.push(`team image swap failed (${srcBefore} -> ${srcAfter})`);
+    if (!srcAfter.includes("team/marko.png")) rec.problems.push(`team image swap failed (${srcBefore} -> ${srcAfter})`);
   }
 
   // overflow after full scroll

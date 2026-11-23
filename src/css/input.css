@@ -307,7 +307,7 @@ html.intro-skip .final-layer {
 }
 
 .text-clinic-mask {
-  background-image: url("../images/clinic.png");
+  background-image: url("../images/shared/clinic.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -330,13 +330,13 @@ html.intro-skip .final-layer {
 
 .intro-texture {
   background-image:
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg"),
-    url("../images/leaf.svg");
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg"),
+    url("../images/brand/leaf.svg");
   background-position: 8% 22%, 88% 18%, 74% 86%, 38% 76%, 56% 12%, 18% 68%, 92% 72%;
   background-repeat: no-repeat;
   background-size: 18rem, 13rem, 22rem, 10rem, 8rem, 12rem, 9rem;
@@ -348,7 +348,7 @@ html.intro-skip .final-layer {
   position: absolute;
   width: 15rem;
   height: 15rem;
-  background: url("../images/leaf.svg") center / contain no-repeat;
+  background: url("../images/brand/leaf.svg") center / contain no-repeat;
   content: "";
 }
 

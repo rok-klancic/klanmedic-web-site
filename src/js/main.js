@@ -550,7 +550,7 @@ document.addEventListener("alpine:init", () => {
     selected: null,
     hovered: null,
     pulsing: false,
-    displayedImage: "./src/images/meet_the_team.png",
+    displayedImage: "./src/images/team/group.png",
     transitionTimer: null,
     _dwell: null,
     _observer: null,
@@ -559,14 +559,14 @@ document.addEventListener("alpine:init", () => {
         id: "ak",
         name: "Killy Aman",
         role: "Zdravnica",
-        image: "./src/images/meet_the_team_ak.png",
+        image: "./src/images/team/ak.png",
         hotspot: "left-[43.5%] top-[34%] h-[50%] w-[15%]",
       },
       {
         id: "marko",
         name: "Dr. Anakhona",
         role: "Zdravnik",
-        image: "./src/images/meet_the_team_marko.png",
+        image: "./src/images/team/marko.png",
         hotspot: "right-[5.5%] top-[20%] h-[70%] w-[15%]",
       },
       {
@@ -589,7 +589,7 @@ document.addEventListener("alpine:init", () => {
       return this.people.find((person) => person.id === (this.hovered || this.selected));
     },
     get activeImage() {
-      return this.activePerson?.image || "./src/images/meet_the_team.png";
+      return this.activePerson?.image || "./src/images/team/group.png";
     },
     init() {
       this.$watch("activeImage", (image) => {
@@ -599,7 +599,7 @@ document.addEventListener("alpine:init", () => {
 
         const intermediate = this.activePerson?.image
           ? this.activePerson.image.replace(".png", "_2.png")
-          : "./src/images/meet_the_team.png";
+          : "./src/images/team/group.png";
 
         this.displayedImage = intermediate;
         this.transitionTimer = window.setTimeout(() => {

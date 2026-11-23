@@ -24,7 +24,7 @@ Code:
 - `src/css/input.css` — Tailwind v4 CSS-first config (`@theme` tokens) plus shared component classes: `.signature-rule`, `.signature-rule--center`, `.image-card-overlay`, `.image-card-caption`, `.card-reveal`, the `[data-card]` crossfade/FLIP styles, and `.intro-*`. There is intentionally **no `tailwind.config.js`**. Add tokens to `@theme`.
 - `src/js/main.js` — everything lives in one `alpine:init` listener: store `intro`, components `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamShowcase`, `subservices(items)`.
 - `src/js/search-index.js` — hand-maintained search index (`window.KLANMEDIC_SEARCH`), lazy-loaded by the header search icon. A JS file, not `.json`, so search works from `file://`. Field docs are at the top of the file.
-- `src/images/` — assets. `artifacts/` — design sketches, gitignored, not deployed.
+- `src/images/` — assets, grouped by where they're used: `brand/`, `home/`, `team/`, `services/<service>/`, `pages/`, `shared/`, `og/`. Lowercase ASCII hyphenated names. Full-res originals go in `photos-originals/` (gitignored). `artifacts/` — design sketches, gitignored, not deployed.
 - `.opencode/`, `.agents/` — config for other agent tools. `AGENTS.md` and `DESIGN.md` are the human/other-tool originals of this file and of `.claude/rules/design.md`.
 
 ## Rules and gotchas
