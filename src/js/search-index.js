@@ -590,26 +590,9 @@ window.KLANMEDIC_SEARCH = [
     title: "Storitve",
     section: "Domov",
     url: "index.html#services",
-    desc: "Preverite, kaj ponujamo.",
+    desc: "Zobozdravstvo, gastroenterologija in estetika.",
     keywords: "storitve zobozdravstvo gastroenterologija estetika",
     syn: "ponudba",
-  },
-  {
-    title: "Zakaj Klanmedic",
-    section: "Domov",
-    url: "index.html#why-us",
-    desc: "Zažarite od znotraj navzven.",
-    keywords:
-      "individualen pristop sodobna medicinska oprema naprave slovenskega razvoja strokovno znanje zdravnikov varnost pregled zdravnik",
-    syn: "zakaj mi",
-  },
-  {
-    title: "Ekipa",
-    section: "Domov",
-    url: "index.html#team",
-    desc: "Spoznajte ekipo.",
-    keywords: "ekipa zdravnica zdravnik medicinska sestra zobozdravnik fizioterapevtka",
-    syn: "zdravniki osebje kdo smo",
   },
   {
     title: "O nas",
@@ -619,5 +602,13 @@ window.KLANMEDIC_SEARCH = [
     keywords:
       "o nas klinika koncesija samoplačniško fizioterapija zdravljenje debelosti terapije z magnetnim poljem medicinska hipnoza vodene vadbe hiperbarične kisikove terapije Zavarovalnica Triglav Zavarovalnica Generali Zavarovalnica Vzajemna Iskra Medical Dermapen OxyHelp Fotona CE certificirani",
     syn: "o kliniki zavarovalnica zavarovanje",
+  },
+  {
+    title: "Ekipa",
+    section: "Domov",
+    url: "index.html#team",
+    desc: "Spoznajte ekipo.",
+    keywords: "ekipa zdravnica zdravnik medicinska sestra zobozdravnik fizioterapevtka",
+    syn: "zdravniki osebje kdo smo",
   },
 ];

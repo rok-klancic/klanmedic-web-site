@@ -715,6 +715,7 @@
               slug: 'estetsko-zobozdravstvo',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Estetsko zobozdravstvo',
+              short: 'Beljenje zob, keramične fasete in polne keramične prevleke.',
               long: '',
               bullets: [
                 'Beljenje zob (klasično in lasersko)',
@@ -727,6 +728,7 @@
               slug: 'implantologija',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Implantologija',
+              short: 'Z vsadki nadomestimo posamezne ali vse manjkajoče zobe.',
               long: 'Z vsadki nadomeščamo posamezne ali več manjkajočih zob. Z njimi oskrbimo tudi v celoti brezzobe čeljusti. V primerih, ko imamo na voljo malo kosti, izvajamo tudi dvig sinusnega dna. Uporabljamo sistem Advan. Po vsaditvi na implantatih izdelamo ustrezne fiksne ali snemne protetične nadomestke.',
               bullets: [],
               meta: '',
@@ -735,6 +737,7 @@
               slug: 'ortodontija',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Ortodontija',
+              short: 'Skoraj nevidne opornice Invisalign za popoln nasmeh.',
               long: 'Uporabljamo sistem Invisalign. Če želite popoln nasmeh, je Invisalign prava izbira za premik zob v idealen položaj. Invisalign opornice so udobne, snemljive, skoraj nevidne in ne vplivajo na vaše vsakodnevno življenje. Vzdrževanje ustne higiene z zobno ščetko in nitko poteka normalno. Pred jedjo pa jih enostavno odstranite. Pred začetkom zdravljenja naredimo 3D posnetek vaših zob in plan terapij.',
               bullets: [],
               meta: '',
@@ -743,6 +746,7 @@
               slug: 'endodontija',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Endodontija',
+              short: 'Zdravljenje kanalov z mikroskopom in UZ irigacijo.',
               long: 'Vse posege izvajamo z mikroskopom, sistemom za strojno širjenje kanalov in UZ irigacijo.',
               bullets: [],
               meta: '',
@@ -751,6 +755,7 @@
               slug: 'zobna-protetika',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Zobna protetika',
+              short: 'Snemna, fiksna in protetika na vsadkih s 3D skenerjem.',
               long: 'Opremljeni smo s 3D intraoralnim skenerjem 3Shape TRIOS 3.',
               bullets: [
                 'Snemna',
@@ -763,6 +768,7 @@
               slug: 'preventivno-zobozdravstvo',
               img: '../src/images/services/zobozdravstvo/zobo.jpg',
               title: 'Preventivno zobozdravstvo',
+              short: 'Odstranjevanje oblog, peskanje in laserska dezinfekcija.',
               long: '',
               bullets: [
                 'Odstranjevanje trdih in mehkih zobnih oblog',
@@ -776,6 +782,7 @@
               slug: 'a-prf-centrifuga',
               img: '../src/images/services/zobozdravstvo/centrifuga.jpg',
               title: 'A-PRF centrifuga',
+              short: 'Rastni faktorji za hitrejše celjenje ran in kosti.',
               long: 'PRF – s trombociti bogati fibrinski čepi so bogat vir rastnih faktorjev in celic, ki vplivajo na celjenje in obnovo tkiv. Omogočajo:',
               bullets: [
                 'Hitrejše ustavljanje krvavitve',
@@ -795,7 +802,7 @@
             <article
               data-card
               data-image-card
-              class="group card-reveal relative overflow-clip rounded-2xl bg-surface"
+              class="group card-reveal relative overflow-clip rounded-2xl border border-hairline/25 bg-surface"
               :class="isOpen(i) ? 'col-span-full is-open' : ''"
             >
               <!-- Compact face: carries the card look; fades out while
@@ -807,19 +814,19 @@
                 <img
                   :src="item.img"
                   alt=""
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  class="card-photo transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div
-                  class="image-card-overlay"
-                  aria-hidden="true"
-                ></div>
-                <span class="image-card-caption">
+                <span class="card-sheet">
                   <span
-                    class="image-card-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
+                    class="card-sheet-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="image-card-action inline-flex items-center gap-1.5 text-[15px] font-medium text-forest"
+                    class="card-sheet-desc mt-1.5 text-sm leading-snug text-muted sm:text-[15px]"
+                    x-text="item.short"
+                  ></span>
+                  <span
+                    class="card-sheet-action gap-1.5 text-[15px] font-medium text-forest"
                   >
                     Preberi več
                     <svg
@@ -972,7 +979,6 @@
             <ul class="mt-4 space-y-2.5 text-[15px]">
               <li><a href="../index.html#home" class="text-forest transition-colors hover:text-muted">Domov</a></li>
               <li><a href="../index.html#services" class="text-forest transition-colors hover:text-muted">Storitve</a></li>
-              <li><a href="../index.html#team" class="text-forest transition-colors hover:text-muted">Ekipa</a></li>
               <li><a href="../narocanje.html" class="text-forest transition-colors hover:text-muted">Naročanje</a></li>
               <li><a href="../urnik.html" class="text-forest transition-colors hover:text-muted">Urnik</a></li>
               <li><a href="../cenik.html" class="text-forest transition-colors hover:text-muted">Cenik</a></li>

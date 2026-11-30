@@ -70,83 +70,109 @@
 .cards-in .card-reveal:nth-child(4) { transition-delay: 300ms; }
 .cards-in .card-reveal:nth-child(5) { transition-delay: 400ms; }
 
-/* Shared image-card treatment: a localized caption scrim and fixed title anchor. */
-.image-card-overlay {
+/* Shared image-card treatment: photo on top, a light sheet at the bottom that
+   fades into the photo. The sheet carries the title and a short description;
+   on hover/focus it slides up to reveal the action. The 1px outline is a
+   deliberate softer variant of the hairline border (hairline at 25%). */
+[data-image-card] {
+  --action-h: 2.75rem;
+  /* Height of the resting light panel. The photo ends exactly where
+     the panel begins (it does not run underneath it). */
+  --panel-h: max(33.333%, 5.75rem);
+}
+
+.card-photo {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - var(--panel-h));
+  object-fit: cover;
+}
+
+.card-sheet {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 80%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--panel-h) + var(--action-h));
+  padding: 0.5rem 1.25rem 0;
+  background: var(--color-surface);
+  transform: translateY(var(--action-h));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-sheet::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 4rem;
+  background: linear-gradient(to top, var(--color-surface), transparent);
   pointer-events: none;
 }
 
-/* Two layers with the same shape and feather: a surface scrim (::before)
-   and a backdrop blur (::after) masked by the same gradient. They are
-   separate pseudo-elements because opacity on a parent would stop the
-   backdrop-filter from seeing the image behind it. */
-.image-card-overlay::before,
-.image-card-overlay::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transition: opacity 500ms ease;
-}
-
-.image-card-overlay::before {
-  background: linear-gradient(
-    to top,
-    var(--color-surface) 0%,
-    var(--color-surface) 40%,
-    transparent 100%
-  );
-  opacity: 0.85;
-}
-
-.image-card-overlay::after {
-  /* Blur box is the bottom 50% of the card: 62.5% of this 80% overlay. */
-  top: auto;
-  height: 62.5%;
-  backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
-}
-
-.group:hover .image-card-overlay::before,
-.group:focus-visible .image-card-overlay::before {
-  opacity: 0.7;
-}
-
-.group:hover .image-card-overlay::after,
-.group:focus-visible .image-card-overlay::after {
-  opacity: 0.6;
-}
-
-
-.image-card-caption {
-  position: absolute;
-  z-index: 1;
-  inset-inline: 0;
-  top: 75%;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0 1.25rem 0.75rem;
-}
-
-.image-card-caption--title-only {
-  top: 85%;
-  padding-bottom: 0;
-}
-
-.image-card-title {
+.card-sheet-title {
   display: block;
   margin: 0;
 }
 
+.card-sheet-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.card-sheet-action {
+  display: flex;
+  align-items: center;
+  height: var(--action-h);
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.group:hover .card-sheet,
+.group:focus-within .card-sheet {
+  transform: none;
+}
+
+.group:hover .card-sheet-action,
+.group:focus-within .card-sheet-action {
+  opacity: 1;
+  transition-delay: 120ms;
+}
+
 @media (min-width: 40rem) {
-  .image-card-caption {
+  .card-sheet {
     padding-inline: 1.5rem;
-    padding-bottom: 1.5rem;
+  }
+}
+
+/* Two-column range: cards are narrower, long titles wrap to two lines. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  [data-image-card] {
+    --panel-h: max(33.333%, 7.25rem);
+  }
+}
+
+/* Touch devices cannot hover: keep the sheet raised and the action visible. */
+@media (hover: none) {
+  .card-sheet {
+    transform: none;
+  }
+  .card-sheet-action {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-sheet,
+  .card-sheet-action {
+    transition: none;
   }
 }
 

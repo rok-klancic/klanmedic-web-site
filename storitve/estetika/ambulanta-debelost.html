@@ -732,7 +732,7 @@
         </h2>
 
         <div
-          x-data='subservices([{"slug":"zdravljenje-z-zdravili","img":"../../src/images/services/estetika/estetika.png","title":"Zdravljenje z zdravili","long":"Pod zdravniškim nadzorom izvajamo zdravljenje debelosti z registriranimi zdravili:","bullets":["Wegovy","Mounjaro"],"meta":""},{"slug":"zelodcni-balon","img":"../../src/images/services/estetika/estetika.png","title":"Želodčni balon","long":"Nekirurška metoda za pomoč pri zmanjševanju telesne teže. Želodčni balon zmanjša občutek lakote in pomaga pri nadzoru vnosa hrane ter vzpostavljanju novih prehranskih navad.","bullets":[],"meta":""},{"slug":"neinvazivni-tretmaji","img":"../../src/images/services/estetika/estetika.png","title":"Neinvazivni tretmaji za oblikovanje telesa","long":"Po izgubi telesne teže ali kot podpora procesu hujšanja nudimo sodobne neinvazivne tretmaje za oblikovanje telesa:","bullets":["zmanjševanje maščobnih oblog","stimulacijo mišic","učvrstitev kože","zmanjševanje celulita"],"meta":"","appendix":{"long":"Pri tem uporabljamo sodobne aparature in tehnologije:","bullets":["lasersko oblikovanje postave","radiofrekvenčno terapijo","vakuumsko terapijo in limfno drenažo","ultrazvočno zmanjševanje maščob","funkcionalno magnetno stimulacijo mišic"]}},{"slug":"nutricionisticno-svetovanje","img":"../../src/images/services/estetika/estetika.png","title":"Nutricionistično svetovanje","long":"Naša izkušena nutricionistka pripravi individualni prehranski načrt glede na potrebe posameznika. Pacientom pomagamo:","bullets":["razumeti prehranske navade","vzpostaviti zdrav odnos do hrane","zmanjšati prenajedanje","doseči trajne rezultate brez strogih diet"],"meta":""},{"slug":"strokovno-vodena-vadba","img":"../../src/images/services/estetika/estetika.png","title":"Strokovno vodena vadba","long":"Gibanje je ključni del uspešnega hujšanja in dolgoročnega vzdrževanja rezultatov. Program vadbe prilagodimo telesni pripravljenosti, zdravstvenemu stanju in ciljem posameznika.","bullets":[],"meta":""}])'
+          x-data='subservices([{"slug":"zdravljenje-z-zdravili","img":"../../src/images/services/estetika/estetika.png","title":"Zdravljenje z zdravili","short":"Zdravljenje debelosti z zdravili pod zdravniškim nadzorom.","long":"Pod zdravniškim nadzorom izvajamo zdravljenje debelosti z registriranimi zdravili:","bullets":["Wegovy","Mounjaro"],"meta":""},{"slug":"zelodcni-balon","img":"../../src/images/services/estetika/estetika.png","title":"Želodčni balon","short":"Nekirurška pomoč pri zmanjševanju telesne teže.","long":"Nekirurška metoda za pomoč pri zmanjševanju telesne teže. Želodčni balon zmanjša občutek lakote in pomaga pri nadzoru vnosa hrane ter vzpostavljanju novih prehranskih navad.","bullets":[],"meta":""},{"slug":"neinvazivni-tretmaji","img":"../../src/images/services/estetika/estetika.png","title":"Neinvazivni tretmaji za oblikovanje telesa","short":"Zmanjšanje maščobnih oblog, stimulacija mišic, učvrstitev kože.","long":"Po izgubi telesne teže ali kot podpora procesu hujšanja nudimo sodobne neinvazivne tretmaje za oblikovanje telesa:","bullets":["zmanjševanje maščobnih oblog","stimulacijo mišic","učvrstitev kože","zmanjševanje celulita"],"meta":"","appendix":{"long":"Pri tem uporabljamo sodobne aparature in tehnologije:","bullets":["lasersko oblikovanje postave","radiofrekvenčno terapijo","vakuumsko terapijo in limfno drenažo","ultrazvočno zmanjševanje maščob","funkcionalno magnetno stimulacijo mišic"]}},{"slug":"nutricionisticno-svetovanje","img":"../../src/images/services/estetika/estetika.png","title":"Nutricionistično svetovanje","short":"Individualni prehranski načrt in podpora pri spremembi navad.","long":"Naša izkušena nutricionistka pripravi individualni prehranski načrt glede na potrebe posameznika. Pacientom pomagamo:","bullets":["razumeti prehranske navade","vzpostaviti zdrav odnos do hrane","zmanjšati prenajedanje","doseči trajne rezultate brez strogih diet"],"meta":""},{"slug":"strokovno-vodena-vadba","img":"../../src/images/services/estetika/estetika.png","title":"Strokovno vodena vadba","short":"Program vadbe, prilagojen vaši pripravljenosti in ciljem.","long":"Gibanje je ključni del uspešnega hujšanja in dolgoročnega vzdrževanja rezultatov. Program vadbe prilagodimo telesni pripravljenosti, zdravstvenemu stanju in ciljem posameznika.","bullets":[],"meta":""}])'
           x-ref="grid"
           @keydown.escape.window="selected !== null && close()"
           class="sub-grid mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 md:mt-12 md:gap-6 lg:grid-cols-3"
@@ -742,7 +742,7 @@
             <article
               data-card
               data-image-card
-              class="group card-reveal relative overflow-clip rounded-2xl bg-surface"
+              class="group card-reveal relative overflow-clip rounded-2xl border border-hairline/25 bg-surface"
               :class="isOpen(i) ? 'col-span-full is-open' : ''"
             >
               <!-- Compact face: carries the card look; fades out while
@@ -754,19 +754,19 @@
                 <img
                   :src="item.img"
                   alt=""
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  class="card-photo transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div
-                  class="image-card-overlay"
-                  aria-hidden="true"
-                ></div>
-                <span class="image-card-caption">
+                <span class="card-sheet">
                   <span
-                    class="image-card-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
+                    class="card-sheet-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="image-card-action inline-flex items-center gap-1.5 text-[15px] font-medium text-forest"
+                    class="card-sheet-desc mt-1.5 text-sm leading-snug text-muted sm:text-[15px]"
+                    x-text="item.short"
+                  ></span>
+                  <span
+                    class="card-sheet-action gap-1.5 text-[15px] font-medium text-forest"
                   >
                     Preberi več
                     <svg
@@ -955,8 +955,8 @@
             <ul class="mt-4 space-y-2.5 text-[15px]">
               <li><a href="../../index.html#home" class="text-forest transition-colors hover:text-muted">Domov</a></li>
               <li><a href="../../index.html#services" class="text-forest transition-colors hover:text-muted">Storitve</a></li>
-              <li><a href="../estetika.html" class="text-forest transition-colors hover:text-muted">Estetika</a></li>
               <li><a href="../../narocanje.html" class="text-forest transition-colors hover:text-muted">Naročanje</a></li>
+              <li><a href="../../urnik.html" class="text-forest transition-colors hover:text-muted">Urnik</a></li>
               <li><a href="../../cenik.html" class="text-forest transition-colors hover:text-muted">Cenik</a></li>
             </ul>
           </div>

@@ -21,7 +21,7 @@ Rules:
 - Borders are always 1px and always `border`. No other border weights or colors.
 - Surfaces are warm off-white, not pure `#FFFFFF` — already decided in interview.
 - The current code's `blue-600` / `slate-*` baseline is fully replaced. Nothing from the old Tailwind defaults survives.
-- Image cards and subpage heroes use the light treatment, not a dark scrim: image cards use a bottom-anchored `surface` caption scrim with a long, soft feather into the image (85% strength, easing to 70% on hover), and copy in `text-forest`. Titles share a fixed top anchor within each card grid: 75% from the top for cards with an action label ("Preberi več"), 85% for title-only cards (the landing-page service tiles). Subpage heroes carry a full-bleed image under `bg-sage/80` with headline in `text-forest` and meta in `text-muted`. The old full-card haze and `bg-forest/65` dark-scrim treatment are retired.
+- Image cards and subpage heroes use the light treatment, not a dark scrim: image cards show the photo on top and a solid `surface` sheet at the bottom that fades up into the photo (`.card-sheet`), with the title, a 2-line description and, on hover or focus, the "Preberi več" action sliding up (always visible on touch devices). Copy is `text-forest` (description `text-muted`). Every card carries a 1px `border-hairline/25` outline, a deliberate softer exception to the plain hairline border. Because the sheet has a fixed height, titles share the same anchor within each card grid. Subpage heroes carry a full-bleed image under `bg-sage/80` with headline in `text-forest` and meta in `text-muted`. The old full-card haze and `bg-forest/65` dark-scrim treatment are retired.
 
 ## Type
 
@@ -31,7 +31,7 @@ Two faces. **Fraunces** for display (hero, section titles). **Manrope** for body
 | --- | --- | --- | --- | --- |
 | Hero | 72 / 80 / 96 | `text-7xl` / `text-8xl` | Fraunces 500, *soft* axis on, *wonk* off | Optical sizing on |
 | Section title | 36 / 40 | `text-4xl` | Fraunces 500 | |
-| Subheading | 20 / 24 | `text-xl` / `text-2xl` | Manrope 500 | Fraunces headings (tiles, "Zakaj Klanmedic") take the 20px step below `sm` |
+| Subheading | 20 / 24 | `text-xl` / `text-2xl` | Manrope 500 | Fraunces headings (tiles) take the 20px step below `sm` |
 | Body | 15 / 17 | `text-[15px] sm:text-[17px]` | Manrope 400 | 17px from `sm` keeps the i18n length buffer; 15px below `sm` for phone fit |
 | Caption / meta | 14 | `text-sm` | Manrope 500, uppercase, `tracking-wide` | Eyebrows, service labels |
 

@@ -25,8 +25,8 @@ features that need a real HTTP origin.
 
 ## Project layout
 
-- `index.html` — landing page. Sections: `#home`, `#o-kliniki`, `#services`,
-  `#why-us`, `#team`, `#narocanje-cta`.
+- `index.html` — landing page. Sections: `#home`, `#services`, `#o-kliniki`,
+  `#team`, `#narocanje-cta`.
 - `narocanje.html`, `urnik.html`, `cenik.html` — info pages.
 - `storitve/zobozdravstvo.html`, `storitve/interna-medicina.html` — service
   pages with expandable subservice cards.

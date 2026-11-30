@@ -719,7 +719,7 @@
         </h2>
 
         <div
-          x-data='subservices([{"slug":"zmanjsanje-mascobe","img":"../../src/images/services/estetika/estetika.png","title":"Zmanjšanje maščobe","long":"Za zmanjševanje maščobe na posameznem predelu telesa uporabljamo ultrazvočno razbijanje maščobnih celic z aparaturo Sonic Shaper Iskra Medical ter lasersko razbijanje maščobnih celic ter učvrstitev kože TightSculpting z laserjem SP Dynamis Fotona. S personalizirano kombinacijo terapij lahko zmanjšamo trdovratne maščobne obloge na področjih trebuha, stegen, kolen, rok in podbradka.","bullets":[],"meta":""},{"slug":"tonus-koze-in-misic","img":"../../src/images/services/estetika/estetika.png","title":"Povečanje tonusa kože in mišične mase","long":"Za dodajanje definicije in povečanje mišične mase uporabljamo funkcionalno magnetno stimulacijo mišic z aparaturo Tesla Former Iskra Medical. Za učvrstitev kože uporabljamo radiofrekvenčno terapijo Cryo Derm proizvajalca Iskra Medical in lasersko terapijo z laserjem SP Dynamis Fotona.","bullets":[],"meta":""},{"slug":"strije-in-celulit","img":"../../src/images/services/estetika/estetika.png","title":"Zmanjševanje strij in celulita","long":"Za zmanjševanje videza strij in izboljšanja videza kože uporabljamo lasersko terapijo z SP Dynamis Fotona. Za zmanjševanje videza celulita uporabljamo kombinacijo ultrazvočnega razbijanja maščobnih celic Sonic Shaper, radiofrekvenčne terapije Cryo Derm in laserske terapije TightSculpting.","bullets":[],"meta":""},{"slug":"vodena-vadba","img":"../../src/images/services/estetika/estetika.png","title":"Vodena vadba","long":"Vodene vadbe izvajamo individualno s trenerko na vibracijski plošči Power Plate PRO7 HC in vibracijskem kolesu Power Plate REV. Napravi omogočata učinkovitejše izvajanje vadbe na osnovi vibracijske stimulacije v več smereh. Povečani so mišična aktivacija, kardiovaskularna bremenitev in poraba kalorij. Vadba omogoča intenzivno in učinkovito izvajanje vadbe za moč tudi z lastno težo ter je tako primerna tudi pri osebah z omejitvami pri gibanju in dvigovanju bremen.","bullets":[],"meta":""}])'
+          x-data='subservices([{"slug":"zmanjsanje-mascobe","img":"../../src/images/services/estetika/estetika.png","title":"Zmanjšanje maščobe","short":"Ultrazvok in laser za zmanjšanje trdovratnih maščobnih oblog.","long":"Za zmanjševanje maščobe na posameznem predelu telesa uporabljamo ultrazvočno razbijanje maščobnih celic z aparaturo Sonic Shaper Iskra Medical ter lasersko razbijanje maščobnih celic ter učvrstitev kože TightSculpting z laserjem SP Dynamis Fotona. S personalizirano kombinacijo terapij lahko zmanjšamo trdovratne maščobne obloge na področjih trebuha, stegen, kolen, rok in podbradka.","bullets":[],"meta":""},{"slug":"tonus-koze-in-misic","img":"../../src/images/services/estetika/estetika.png","title":"Povečanje tonusa kože in mišične mase","short":"Magnetna stimulacija mišic in učvrstitev kože.","long":"Za dodajanje definicije in povečanje mišične mase uporabljamo funkcionalno magnetno stimulacijo mišic z aparaturo Tesla Former Iskra Medical. Za učvrstitev kože uporabljamo radiofrekvenčno terapijo Cryo Derm proizvajalca Iskra Medical in lasersko terapijo z laserjem SP Dynamis Fotona.","bullets":[],"meta":""},{"slug":"strije-in-celulit","img":"../../src/images/services/estetika/estetika.png","title":"Zmanjševanje strij in celulita","short":"Laser, ultrazvok in radiofrekvenca za gladkejšo kožo.","long":"Za zmanjševanje videza strij in izboljšanja videza kože uporabljamo lasersko terapijo z SP Dynamis Fotona. Za zmanjševanje videza celulita uporabljamo kombinacijo ultrazvočnega razbijanja maščobnih celic Sonic Shaper, radiofrekvenčne terapije Cryo Derm in laserske terapije TightSculpting.","bullets":[],"meta":""},{"slug":"vodena-vadba","img":"../../src/images/services/estetika/estetika.png","title":"Vodena vadba","short":"Individualna vadba s trenerko na vibracijski plošči.","long":"Vodene vadbe izvajamo individualno s trenerko na vibracijski plošči Power Plate PRO7 HC in vibracijskem kolesu Power Plate REV. Napravi omogočata učinkovitejše izvajanje vadbe na osnovi vibracijske stimulacije v več smereh. Povečani so mišična aktivacija, kardiovaskularna bremenitev in poraba kalorij. Vadba omogoča intenzivno in učinkovito izvajanje vadbe za moč tudi z lastno težo ter je tako primerna tudi pri osebah z omejitvami pri gibanju in dvigovanju bremen.","bullets":[],"meta":""}])'
           x-ref="grid"
           @keydown.escape.window="selected !== null && close()"
           class="sub-grid mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 md:mt-12 md:gap-6 lg:grid-cols-3"
@@ -729,7 +729,7 @@
             <article
               data-card
               data-image-card
-              class="group card-reveal relative overflow-clip rounded-2xl bg-surface"
+              class="group card-reveal relative overflow-clip rounded-2xl border border-hairline/25 bg-surface"
               :class="isOpen(i) ? 'col-span-full is-open' : ''"
             >
               <!-- Compact face: carries the card look; fades out while
@@ -741,19 +741,19 @@
                 <img
                   :src="item.img"
                   alt=""
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  class="card-photo transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div
-                  class="image-card-overlay"
-                  aria-hidden="true"
-                ></div>
-                <span class="image-card-caption">
+                <span class="card-sheet">
                   <span
-                    class="image-card-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
+                    class="card-sheet-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="image-card-action inline-flex items-center gap-1.5 text-[15px] font-medium text-forest"
+                    class="card-sheet-desc mt-1.5 text-sm leading-snug text-muted sm:text-[15px]"
+                    x-text="item.short"
+                  ></span>
+                  <span
+                    class="card-sheet-action gap-1.5 text-[15px] font-medium text-forest"
                   >
                     Preberi več
                     <svg
@@ -918,8 +918,8 @@
             <ul class="mt-4 space-y-2.5 text-[15px]">
               <li><a href="../../index.html#home" class="text-forest transition-colors hover:text-muted">Domov</a></li>
               <li><a href="../../index.html#services" class="text-forest transition-colors hover:text-muted">Storitve</a></li>
-              <li><a href="../estetika.html" class="text-forest transition-colors hover:text-muted">Estetika</a></li>
               <li><a href="../../narocanje.html" class="text-forest transition-colors hover:text-muted">Naročanje</a></li>
+              <li><a href="../../urnik.html" class="text-forest transition-colors hover:text-muted">Urnik</a></li>
               <li><a href="../../cenik.html" class="text-forest transition-colors hover:text-muted">Cenik</a></li>
             </ul>
           </div>

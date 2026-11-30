@@ -716,6 +716,7 @@
               slug: 'gastroskopija',
               img: '../src/images/services/interna-medicina/gastroskopija.jpg',
               title: 'Nazalna in klasična gastroskopija',
+              short: 'Pregled požiralnika, želodca in dvanajstnika – tudi skozi nos.',
               long: 'Gastroskopija je preiskava, pri kateri pregledamo sluznico požiralnika, želodca in dvanajstnika. Izvajamo klasično gastroskopijo, pri kateri aparat uvajamo skozi usta, ter transnazalno gastroskopijo, pri kateri tanek aparat uvajamo skozi nos. Ta je za pacienta prijaznejša in lažja, saj povzroča manj draženja. Med preiskavo odvzamemo vzorce za določitev bakterije Helicobacter pylori ter ugotavljanje celiakije.',
               bullets: [],
               meta: '',
@@ -724,6 +725,7 @@
               slug: 'kolonoskopija',
               img: '../src/images/services/interna-medicina/kolonoskopija.jpg',
               title: 'Kolonoskopija',
+              short: 'Natančen pregled debelega črevesa s pomočjo umetne inteligence.',
               long: 'Kolonoskopija je preiskava, ki omogoča natančen pregled sluznice spodnjega dela prebavil – debelega črevesa in končnega dela tankega črevesa. Uporabljamo tehnologijo CAD EYE, ki z umetno inteligenco (AI) olajša odkrivanje in karakterizacijo polipov.',
               bullets: [],
               meta: '',
@@ -732,6 +734,7 @@
               slug: 'ultrazvocna-preiskava-trebuha',
               img: '../src/images/services/interna-medicina/uz.jpg',
               title: 'Ultrazvočna preiskava trebuha',
+              short: 'Neboleč pregled trebušnih organov in ocena zamaščenosti jeter.',
               long: 'Ultrazvočno preiskavo uporabljamo pri ugotavljanju bolezenskih sprememb v trebušni votlini. Izvajamo tudi oceno togosti in zamaščenosti jeter.',
               bullets: [],
               meta: '',
@@ -740,6 +743,7 @@
               slug: 'anoskopija',
               img: '../src/images/services/interna-medicina/anoskopija.jpg',
               title: 'Anoskopija',
+              short: 'Hiter pregled analnega kanala in začetnega dela rektuma.',
               long: 'Anoskopija je pregled analnega kanala in začetnega dela rektuma.',
               bullets: [],
               meta: '',
@@ -748,6 +752,7 @@
               slug: 'sedacija',
               img: '../src/images/services/interna-medicina/gastro.png',
               title: 'Sedacija',
+              short: 'Pomirjevala za udobnejši in neboleč poseg.',
               long: 'Sedacija je postopek, pri katerem pacientu med posegom dovajamo protibolečinsko terapijo. V primeru uporabe propofola poseg izvaja in nadzira anesteziolog.',
               bullets: [],
               meta: '',
@@ -756,6 +761,7 @@
               slug: 'testiranja',
               img: '../src/images/services/interna-medicina/gastro.png',
               title: 'Testiranja',
+              short: 'Dihalni, krvni in laboratorijski testi na enem mestu.',
               long: '',
               bullets: [
                 'Dihalni test za določitev bakterije Helicobacter pylori',
@@ -775,7 +781,7 @@
             <article
               data-card
               data-image-card
-              class="group card-reveal relative overflow-clip rounded-2xl bg-surface"
+              class="group card-reveal relative overflow-clip rounded-2xl border border-hairline/25 bg-surface"
               :class="isOpen(i) ? 'col-span-full is-open' : ''"
             >
               <!-- Compact face: carries the card look; fades out while
@@ -787,19 +793,19 @@
                 <img
                   :src="item.img"
                   alt=""
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  class="card-photo transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div
-                  class="image-card-overlay"
-                  aria-hidden="true"
-                ></div>
-                <span class="image-card-caption">
+                <span class="card-sheet">
                   <span
-                    class="image-card-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
+                    class="card-sheet-title font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="image-card-action inline-flex items-center gap-1.5 text-[15px] font-medium text-forest"
+                    class="card-sheet-desc mt-1.5 text-sm leading-snug text-muted sm:text-[15px]"
+                    x-text="item.short"
+                  ></span>
+                  <span
+                    class="card-sheet-action gap-1.5 text-[15px] font-medium text-forest"
                   >
                     Preberi več
                     <svg
@@ -952,7 +958,6 @@
             <ul class="mt-4 space-y-2.5 text-[15px]">
               <li><a href="../index.html#home" class="text-forest transition-colors hover:text-muted">Domov</a></li>
               <li><a href="../index.html#services" class="text-forest transition-colors hover:text-muted">Storitve</a></li>
-              <li><a href="../index.html#team" class="text-forest transition-colors hover:text-muted">Ekipa</a></li>
               <li><a href="../narocanje.html" class="text-forest transition-colors hover:text-muted">Naročanje</a></li>
               <li><a href="../urnik.html" class="text-forest transition-colors hover:text-muted">Urnik</a></li>
               <li><a href="../cenik.html" class="text-forest transition-colors hover:text-muted">Cenik</a></li>

@@ -195,7 +195,7 @@ const JS = {
   tiles: () => [...document.querySelectorAll("#services a")].map((a) => Math.round(a.getBoundingClientRect().width)),
   cardTitleOffsets: () => [...document.querySelectorAll("[data-image-card]")]
     .map((card) => {
-      const title = card.querySelector(".image-card-title");
+      const title = card.querySelector(".card-sheet-title");
       return title
         ? Math.round(title.getBoundingClientRect().top - card.getBoundingClientRect().top)
         : null;
