@@ -481,9 +481,11 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
     rec.problems.push(`fonts not loaded: ${JSON.stringify(fonts)}`);
 
   // card grid renders the expected number of cards
-  const cards = await page.locator("[data-card]").count();
+  // (estetika detail pages use the accordion list: .sub-row rows)
+  const accordion = path.startsWith("storitve/estetika/");
+  const cards = await page.locator(accordion ? ".sub-row" : "[data-card]").count();
   if (cards !== cardCount)
-    rec.problems.push(`expected ${cardCount} subservice cards, got ${cards}`);
+    rec.problems.push(`expected ${cardCount} subservice ${accordion ? "rows" : "cards"}, got ${cards}`);
 
   // Estetika detail pages link back to the hub at the top and the bottom
   if (path.startsWith("storitve/estetika/")) {
@@ -510,6 +512,78 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
     st = await page.evaluate(JS.state);
     if (st.scrollWidth > st.innerWidth)
       rec.problems.push(`horizontal overflow at bottom: ${st.scrollWidth} > ${st.innerWidth}`);
+
+    await context.close();
+    return rec;
+  }
+
+  if (accordion) {
+    const heads = page.locator(".sub-row-head");
+    // closed by default: every head collapsed, every panel inert
+    const startOpen = await page.locator(".sub-row.is-open").count();
+    if (startOpen !== 0) rec.problems.push(`${startOpen} rows open on load`);
+    const inertClosed = await page.evaluate(() =>
+      [...document.querySelectorAll(".sub-row-panel")].every((p) => p.inert)
+    );
+    if (!inertClosed) rec.problems.push("closed rows are not inert");
+
+    // click opens a row, a second click closes it
+    await heads.first().scrollIntoViewIfNeeded();
+    await heads.first().click();
+    await page.waitForTimeout(700);
+    if ((await heads.first().getAttribute("aria-expanded")) !== "true")
+      rec.problems.push("row did not open (aria-expanded != true)");
+    const panelH = await page.evaluate(
+      () => document.querySelector(".sub-row.is-open .sub-row-panel")?.getBoundingClientRect().height ?? 0
+    );
+    if (panelH < 20) rec.problems.push(`opened row has no visible panel (height ${panelH}px)`);
+    await page.screenshot({ path: resolve(SHOTS, `${width}-${name}-expanded.png`) });
+    // rows open independently
+    if (cards > 1) {
+      await heads.last().scrollIntoViewIfNeeded();
+      await heads.last().click();
+      await page.waitForTimeout(700);
+      const both = await page.locator(".sub-row.is-open").count();
+      if (both !== 2) rec.problems.push(`expected 2 independently open rows, got ${both}`);
+      await heads.last().click();
+      await page.waitForTimeout(700);
+    }
+    await heads.first().click();
+    await page.waitForTimeout(700);
+    if ((await page.locator(".sub-row.is-open").count()) !== 0)
+      rec.problems.push("row did not close on second click");
+
+    // keyboard: Enter on a focused head toggles it
+    await heads.first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(700);
+    if ((await heads.first().getAttribute("aria-expanded")) !== "true")
+      rec.problems.push("Enter did not open the focused row");
+    await heads.first().click();
+    await page.waitForTimeout(700);
+
+    // overflow at bottom
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(500);
+    st = await page.evaluate(JS.state);
+    if (st.scrollWidth > st.innerWidth)
+      rec.problems.push(`horizontal overflow at bottom: ${st.scrollWidth} > ${st.innerWidth}`);
+
+    // deep link: #sub-<slug> opens that row and scrolls it below the header
+    const lastSlug = (await page.locator(".sub-row").last().getAttribute("id")) ?? "";
+    const deep = await context.newPage();
+    await deep.goto(`http://127.0.0.1:${port}/${path}#${lastSlug}`, { waitUntil: "networkidle" });
+    await deep.waitForTimeout(2500);
+    const deepState = await deep.evaluate((id) => {
+      const row = document.getElementById(id);
+      return row
+        ? { open: row.classList.contains("is-open"), top: Math.round(row.getBoundingClientRect().top) }
+        : null;
+    }, lastSlug);
+    if (!deepState || !deepState.open)
+      rec.problems.push(`deep link #${lastSlug} did not open its row`);
+    else if (deepState.top < 80 || deepState.top > 130)
+      rec.problems.push(`deep link #${lastSlug} opened its row but did not scroll to it (top=${deepState.top}px)`);
 
     await context.close();
     return rec;
@@ -739,9 +813,9 @@ async function runHub(browser, width, port, path) {
   await page.locator("#storitve a").first().click();
   await page.waitForURL((url) => url.pathname.includes("/estetika/"), { timeout: 10000 });
   await page.waitForTimeout(400);
-  const detailCards = await page.locator("[data-card]").count();
+  const detailCards = await page.locator(".sub-row").count();
   if (detailCards < 1)
-    rec.problems.push("clicked hub card leads to a page without expandable cards");
+    rec.problems.push("clicked hub card leads to a page without expandable rows");
 
   await context.close();
   return rec;
