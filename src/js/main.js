@@ -634,6 +634,43 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
+  // PROTOTYPE: team as a horizontal accordion of portrait strips. One strip
+  // is always open. Hover (pointer devices at lg+) opens with a short
+  // intent delay; click and focus always open. Portraits are square AVIFs in
+  // src/images/team/. Roles are placeholders until the real ones are known.
+  Alpine.data("teamStrips", () => ({
+    open: 0,
+    _intent: null,
+    people: [
+      { name: "Ana Kristina", image: "ana-kristina" },
+      { name: "Eneja Kožuh", image: "eneja-kozuh" },
+      { name: "Julija Živec", image: "julija-zivec" },
+      { name: "Lucija Klančič", image: "lucija-klancic" },
+      { name: "Marko Klančič", image: "marko-klancic" },
+      { name: "Meta Živič", image: "meta-zivic" },
+      { name: "Nataša Čibej", image: "natasa-cibej" },
+    ].map((person) => ({
+      ...person,
+      role: "Funkcija",
+      bio: "Kratek opis: področje dela, izobrazba in pristop k pacientom.",
+      src: `./src/images/team/${person.image}.avif`,
+    })),
+    hover(index) {
+      if (!window.matchMedia("(hover: hover) and (min-width: 64rem)").matches) return;
+      window.clearTimeout(this._intent);
+      this._intent = window.setTimeout(() => {
+        this.open = index;
+      }, 120);
+    },
+    cancel() {
+      window.clearTimeout(this._intent);
+    },
+    select(index) {
+      window.clearTimeout(this._intent);
+      this.open = index;
+    },
+  }));
+
   // Expandable subservice card grid used on storitve/*.html pages.
   // Items are passed inline from each page: x-data="subservices([...])".
   //
