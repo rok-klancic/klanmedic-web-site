@@ -705,11 +705,6 @@
         id="storitve"
         class="mx-auto max-w-[80rem] px-6 pb-20 pt-8 md:px-8 md:pb-24 md:pt-10"
       >
-        <p class="text-sm font-medium uppercase tracking-wide text-muted">Ponudba</p>
-        <h2 class="mt-3 font-fraunces text-3xl leading-tight text-forest sm:text-4xl">
-          Ponujamo širok nabor terapij.
-        </h2>
-
         <div
           x-data="subservices([
             {
@@ -774,7 +769,7 @@
           ])"
           x-ref="grid"
           @keydown.escape.window="selected !== null && close()"
-          class="sub-grid mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 md:mt-12 md:gap-6 lg:grid-cols-3"
+          class="sub-grid grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3"
           :class="shown ? 'cards-in' : ''"
         >
           <template x-for="(item, i) in items" :key="item.slug">
@@ -911,15 +906,6 @@
                         class="mt-6 text-sm text-muted"
                         x-text="item.meta"
                       ></p>
-                      <div
-                        class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6"
-                      >
-                        <a
-                          href="../narocanje.html"
-                          class="inline-flex items-center rounded-md bg-forest px-5 py-2.5 text-[15px] font-medium text-surface transition-colors hover:bg-muted hover:text-surface hover:ring-1 hover:ring-muted"
-                          >Naročite se na pregled</a
-                        >
-                      </div>
                     </div>
                   </div>
                 </div>

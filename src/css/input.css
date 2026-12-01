@@ -524,7 +524,31 @@ html.intro-skip .final-layer {
   object-fit: cover;
   object-position: 50% 30%;
   transform: scale(var(--zoom, 1));
-  transition: transform 700ms ease-out;
+  /* Closed strips are desaturated; the open one shows its true colors. */
+  filter: grayscale(1);
+  transition:
+    transform 700ms ease-out,
+    filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-strip.is-open .team-strip__img {
+  filter: none;
+}
+
+/* A sage veil over closed portraits pulls the gray toward the page
+   background; it lifts when the strip opens. */
+.team-strip__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-sage);
+  opacity: 0.25;
+  pointer-events: none;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-strip.is-open .team-strip__photo::after {
+  opacity: 0;
 }
 
 /* Same hover treatment as the service cards: the photo eases up 5%. */
@@ -660,6 +684,7 @@ html.intro-skip .final-layer {
   .team-strip,
   .team-strip::after,
   .team-strip__photo,
+  .team-strip__photo::after,
   .team-strip__img,
   .team-strip__label,
   .team-strip__sheet {

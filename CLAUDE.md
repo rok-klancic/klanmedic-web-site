@@ -14,7 +14,7 @@ Klanmedic marketing site for a Slovenian medical clinic. Static multi-page HTML 
 
 ## Layout
 Pages (the header/nav markup is **copied into every page**, so a nav change must be applied to all of them):
-- `index.html` — landing page. Section ids: `#home`, `#services`, `#o-kliniki`, `#team`, `#narocanje-cta`. It has the scroll intro (`heroIntro`) and the team showcase.
+- `index.html` — landing page. Section ids: `#home`, `#services`, `#o-kliniki`, `#team`, `#narocanje-cta`. It has the scroll intro (`heroIntro`) and the team strips.
 - `narocanje.html`, `urnik.html`, `cenik.html` — info pages.
 - `storitve/zobozdravstvo.html`, `storitve/interna-medicina.html` — service pages with expandable subservice cards.
 - `storitve/estetika.html` — hub of 8 link-cards. Detail pages are in `storitve/estetika/*.html`; they list sub-services as an accordion (`subserviceList`, `.sub-row*` hooks), not cards.
@@ -22,7 +22,7 @@ Pages (the header/nav markup is **copied into every page**, so a nav change must
 
 Code:
 - `src/css/input.css` — Tailwind v4 CSS-first config (`@theme` tokens) plus shared component classes: `.signature-rule`, `.signature-rule--center`, the image-card classes (`.card-photo`, `.card-sheet*`), `.card-reveal`, the `[data-card]` crossfade/FLIP styles, and `.intro-*`. There is intentionally **no `tailwind.config.js`**. Add tokens to `@theme`.
-- `src/js/main.js` — everything lives in one `alpine:init` listener: store `intro`, components `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamShowcase`, `subservices(items)`, `subserviceList(items)`.
+- `src/js/main.js` — everything lives in one `alpine:init` listener: store `intro`, components `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamStrips`, `subservices(items)`, `subserviceList(items)`.
 - `src/js/search-index.js` — hand-maintained search index (`window.KLANMEDIC_SEARCH`), lazy-loaded by the header search icon. A JS file, not `.json`, so search works from `file://`. Field docs are at the top of the file.
 - `src/images/` — assets, grouped by where they're used: `brand/`, `home/`, `team/`, `services/<service>/`, `pages/`, `shared/`, `og/`. Lowercase ASCII hyphenated names. Full-res originals go in `photos-originals/` (gitignored). `artifacts/` — design sketches, gitignored, not deployed.
 - `.opencode/`, `.agents/` — config for other agent tools. `AGENTS.md` and `DESIGN.md` are the human/other-tool originals of this file and of `.claude/rules/design.md`.

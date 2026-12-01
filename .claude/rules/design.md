@@ -53,8 +53,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Subpage hero: full-bleed image under `bg-sage/80`, headline in `text-forest`, meta in `text-muted`, sand rule under the H1.
 - The dark scrim (`bg-forest/65`) and the full-card haze are retired. Do not reintroduce them.
 
-## Team section (`#team`, `teamShowcase`)
-- At `lg`+, the photo takes 7 cols and the names 5 cols. The names column is vertically centered against the photo. The names flow in 2 columns (3 if there are more than ~8 members) and never get taller than the photo. Below `lg` the names sit under the photo in a 2-column grid. The photo is 16/9.
-- Names are the primary control: hover or focus shows a hairline underline, and the selected person keeps it.
-- Photo hotspots are pointer-only, at `md`+, with a 500ms hover-intent delay, and only for members that have a face image.
-- On first view the names rise in once, staggered 150ms. Skip it under `prefers-reduced-motion`.
+## Team section (`#team`, `teamStrips`)
+- A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `lg` the strips stack as bands.
+- Color marks state: the open portrait is in true color; closed portraits are `grayscale(1)` under a faint `sage` veil (`.team-strip__photo::after`). No new color tokens.
+- Skip the open/close and color transitions under `prefers-reduced-motion`.

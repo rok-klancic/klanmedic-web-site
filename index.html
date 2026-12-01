@@ -804,9 +804,9 @@
       >
         <div class="mb-10 flex items-end justify-between gap-6 md:mb-12">
           <div>
-            <p class="text-sm font-medium uppercase tracking-wide text-muted">
+            <h2 class="font-fraunces text-4xl leading-tight text-forest sm:text-5xl">
               Storitve
-            </p>
+            </h2>
           </div>
         </div>
 
@@ -978,99 +978,9 @@
         <span class="h-px w-24 bg-hairline"></span>
       </div>
 
+      <!-- Team: expanding portrait strips (square portraits in src/images/team/*.avif). -->
       <section
         id="team"
-        class="mx-auto max-w-[80rem] px-6 py-20 md:px-8 md:py-24"
-        x-data="teamShowcase"
-        x-show="$store.intro.ready"
-        x-cloak
-      >
-        <div class="mx-auto max-w-3xl text-center">
-          <div>
-            <p class="text-sm font-medium uppercase tracking-wide text-muted">
-              Kdo smo?
-            </p>
-            <h2 class="mt-3 font-fraunces text-4xl leading-tight text-forest sm:text-5xl">
-              Spoznajte ekipo.
-            </h2>
-          </div>
-        </div>
-
-        <div class="mt-10 md:mt-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-8">
-          <div class="relative overflow-hidden rounded-2xl lg:col-span-7" @mouseleave="hovered = null">
-            <img
-              :src="displayedImage"
-              alt="Ekipa Klanmedic"
-              class="block aspect-[16/9] h-auto w-full object-cover"
-              aria-live="polite"
-            />
-
-            <template x-for="person in people" :key="person.id">
-              <template x-if="person.hotspot">
-                <button
-                  type="button"
-                  class="group absolute hidden rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2 focus-visible:ring-offset-forest md:block"
-                  :class="person.hotspot"
-                  @mouseenter="preview(person.id)"
-                  @mouseleave="cancelPreview()"
-                  @focus="hovered = person.id"
-                  @blur="cancelPreview()"
-                  @click="select(person)"
-                  :aria-label="`Spoznajte ${person.name}`"
-                  :aria-pressed="selected === person.id"
-                ></button>
-              </template>
-            </template>
-          </div>
-
-          <div class="relative mt-8 border-t border-hairline pt-5 lg:col-span-5 lg:mt-0">
-            <p class="text-center text-xs font-medium uppercase tracking-[0.16em] text-muted">
-              Kliknite na ime
-            </p>
-            <!-- Roster ≤ 8 members: two columns of left-aligned text,
-                 centered as a block at md+. If the roster grows past ~8,
-                 switch these columns to 3 so the column never gets taller
-                 than the photo. -->
-            <div
-              class="mx-auto mt-6 grid w-fit grid-cols-2 gap-x-6 gap-y-5 text-left md:mt-8 md:gap-x-8"
-              x-ref="nameRow"
-            >
-              <template x-for="(person, index) in people" :key="`${person.id}-control`">
-                <button
-                  type="button"
-                  class="group relative flex items-baseline gap-2 text-left text-forest transition-colors hover:text-muted focus:outline-none focus-visible:text-muted"
-                  :class="pulsing ? 'animate-row-rise' : ''"
-                  :style="{ animationDelay: (index * 0.15) + 's' }"
-                  @mouseenter="preview(person.id)"
-                  @mouseleave="cancelPreview()"
-                  @focus="hovered = person.id"
-                  @blur="cancelPreview()"
-                  @click="select(person)"
-                  :aria-pressed="selected === person.id"
-                >
-                  <span>
-                    <span
-                      class="relative inline-block font-fraunces text-xl leading-tight after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 group-focus-visible:after:scale-x-100 group-aria-pressed:after:scale-x-100"
-                      x-text="person.name"
-                    ></span>
-                    <span class="mt-0.5 block text-sm text-muted" x-text="person.role"></span>
-                  </span>
-                </button>
-              </template>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="mx-auto flex max-w-[80rem] justify-center px-6 md:px-8" aria-hidden="true">
-        <span class="h-px w-24 bg-hairline"></span>
-      </div>
-
-      <!-- PROTOTYPE B: team as expanding portrait strips (uses the square portraits in
-           src/images/team/*.avif). Compare with the
-           section above, then delete the loser. -->
-      <section
-        id="team-strips"
         class="mx-auto max-w-[80rem] px-6 py-20 md:px-8 md:py-24"
         x-data="teamStrips"
         x-show="$store.intro.ready"
@@ -1078,7 +988,7 @@
       >
         <div class="mx-auto max-w-3xl text-center">
           <p class="text-sm font-medium uppercase tracking-wide text-muted">
-            Kdo smo? · prototip
+            Kdo smo?
           </p>
           <h2 class="mt-3 font-fraunces text-4xl leading-tight text-forest sm:text-5xl">
             Spoznajte ekipo.
@@ -1124,7 +1034,7 @@
       >
         <div class="mx-auto max-w-3xl text-center">
           <h2 class="font-fraunces text-4xl leading-tight text-forest sm:text-5xl">
-            Pripravljeni za prvi korak?
+            Pripravljeni na prvi korak?
           </h2>
           <div class="mt-10 flex flex-col items-center gap-4">
             <a

@@ -10,7 +10,7 @@
 //   - header logo not clipped, CTA on one line
 //   - burger menu / desktop nav swap at the right breakpoints
 //   - service tile pattern + captions not clipped
-//   - team hotspot image swap works
+//   - team strips: click opens one strip, open portrait in color, closed grayscale
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
@@ -388,15 +388,29 @@ async function runWidth(browser, width, port) {
   await page.waitForTimeout(400);
   await page.locator("#services").screenshot({ path: resolve(SHOTS, `${width}-services.png`) });
 
-  // team hotspot swaps the image (hotspots only exist at md+)
-  if (width >= 768) {
+  // team strips: clicking a strip opens exactly that one; the open portrait is
+  // in full color, closed ones are grayscale
+  {
     await page.locator("#team").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
-    const srcBefore = await page.evaluate(() => document.querySelector("#team img").getAttribute("src"));
-    await page.locator("button[aria-label^='Spoznajte']").nth(1).click();
+    await page.locator("#team .team-strip").nth(2).click();
     await page.waitForTimeout(1100);
-    const srcAfter = await page.evaluate(() => document.querySelector("#team img").getAttribute("src"));
-    if (!srcAfter.includes("team/marko.png")) rec.problems.push(`team image swap failed (${srcBefore} -> ${srcAfter})`);
+    const team = await page.evaluate(() => {
+      const strips = [...document.querySelectorAll("#team .team-strip")];
+      const filterOf = (el) => getComputedStyle(el.querySelector(".team-strip__img")).filter;
+      const open = strips.map((el, i) => (el.classList.contains("is-open") ? i : -1)).filter((i) => i >= 0);
+      return {
+        count: strips.length,
+        open,
+        openFilter: open.length ? filterOf(strips[open[0]]) : null,
+        closedFilter: filterOf(strips.find((el) => !el.classList.contains("is-open"))),
+      };
+    });
+    if (team.open.length !== 1 || team.open[0] !== 2)
+      rec.problems.push(`team strip click did not open exactly strip 2 (open: ${JSON.stringify(team.open)} of ${team.count})`);
+    else if (team.openFilter !== "none") rec.problems.push(`open team portrait is not full color (filter: ${team.openFilter})`);
+    if (!/grayscale/.test(team.closedFilter)) rec.problems.push(`closed team portraits are not grayscale (filter: ${team.closedFilter})`);
+    await page.locator("#team").screenshot({ path: resolve(SHOTS, `${width}-team.png`) });
   }
 
   // overflow after full scroll

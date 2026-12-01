@@ -41,7 +41,7 @@ features that need a real HTTP origin.
   `@import "tailwindcss";` and a `@theme { ... }` block. There is intentionally
   no `tailwind.config.js`.
 - `src/js/main.js` — Alpine `alpine:init` hook; registers the `intro` store and
-  the `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamShowcase`
+  the `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamStrips`,
   `subservices(items)` and `subserviceList(items)` components.
 - `src/js/search-index.js` — hand-maintained search index
   (`window.KLANMEDIC_SEARCH`), lazy-loaded when the header search icon is first
