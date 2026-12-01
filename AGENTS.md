@@ -31,7 +31,8 @@ features that need a real HTTP origin.
 - `storitve/zobozdravstvo.html`, `storitve/interna-medicina.html` — service
   pages with expandable subservice cards.
 - `storitve/estetika.html` — hub of link-cards; detail pages live in
-  `storitve/estetika/*.html`.
+  `storitve/estetika/*.html` and list their sub-services as an accordion
+  (`subserviceList`, `.sub-row*` hooks) instead of cards.
 - `intro-2.html` — experimental intro, not linked from the nav.
 - The header/nav markup is duplicated in every page; a nav change must be
   applied to all of them. Asset paths depend on depth (`./src/`, `../src/`,
@@ -41,13 +42,14 @@ features that need a real HTTP origin.
   no `tailwind.config.js`.
 - `src/js/main.js` — Alpine `alpine:init` hook; registers the `intro` store and
   the `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamShowcase`
-  and `subservices(items)` components.
+  `subservices(items)` and `subserviceList(items)` components.
 - `src/js/search-index.js` — hand-maintained search index
   (`window.KLANMEDIC_SEARCH`), lazy-loaded when the header search icon is first
   clicked. A JS file rather than `.json` so search works from `file://`. When
   you add or rename a page, a `subservices` card or a cenik section, add or
   update its entry here. Card entries link to `…#sub-<slug>`, which
-  `subservices` opens, so keep card slugs stable.
+  `subservices` (cards) and `subserviceList` (estetika accordion rows) open,
+  so keep slugs stable.
 - `artifacts/sketches/` — design references (`.excalidraw` + exported `.png`)
   for the landing page. Not deployed.
 

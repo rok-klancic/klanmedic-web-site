@@ -876,5 +876,49 @@ document.addEventListener("alpine:init", () => {
       });
     },
   }));
+
+  // Accordion list used for the sub-services on storitve/estetika/*.html.
+  // Same item shape as `subservices` (img is ignored). Rows open
+  // independently; a link to "#sub-<slug>" (search results, shared links)
+  // opens that row on load and on hashchange, so slugs must stay stable.
+  Alpine.data("subserviceList", (items) => ({
+    items,
+    open: [],
+    reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    init() {
+      window.addEventListener("hashchange", () => this.openFromHash());
+      window.setTimeout(() => this.openFromHash(), 0);
+    },
+    isOpen(slug) {
+      return this.open.includes(slug);
+    },
+    toggle(slug) {
+      this.open = this.isOpen(slug)
+        ? this.open.filter((s) => s !== slug)
+        : [...this.open, slug];
+    },
+    openFromHash() {
+      const match = /^#sub-(.+)$/.exec(window.location.hash);
+      if (!match) return;
+      const slug = match[1];
+      if (!this.items.some((item) => item.slug === slug)) return;
+      if (!this.isOpen(slug)) this.open = [...this.open, slug];
+      // The row exists once x-for has rendered; html's scroll-padding-top
+      // clears the fixed header. Wait for the panel's height transition
+      // (450ms in input.css): while it runs the page is still short, so a
+      // row near the bottom would stop scrolling too early.
+      window.setTimeout(
+        () => {
+          const row = document.getElementById("sub-" + slug);
+          if (row)
+            row.scrollIntoView({
+              behavior: this.reduced ? "auto" : "smooth",
+              block: "start",
+            });
+        },
+        this.reduced ? 0 : 480
+      );
+    },
+  }));
 });
 
