@@ -979,6 +979,17 @@
       </div>
 
       <!-- Team: expanding portrait strips (square portraits in src/images/team/*.avif). -->
+      <!-- Duotone for closed portraits: grayscale, then shadows -> forest (#3F4543), highlights -> sage (#FCFAF5). -->
+      <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+        <filter id="team-duotone" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="0.247 0.988" />
+            <feFuncG type="table" tableValues="0.271 0.980" />
+            <feFuncB type="table" tableValues="0.263 0.961" />
+          </feComponentTransfer>
+        </filter>
+      </svg>
       <section
         id="team"
         class="mx-auto max-w-[80rem] px-6 py-20 md:px-8 md:py-24"
@@ -1007,7 +1018,10 @@
               @focus="select(index)"
               @click="select(index)"
             >
-              <span class="team-strip__photo"><img :src="person.src" alt="" loading="lazy" class="team-strip__img" /></span>
+              <span class="team-strip__photo">
+                <img :src="person.src" alt="" loading="lazy" class="team-strip__img" />
+                <img :src="person.src" alt="" loading="lazy" aria-hidden="true" class="team-strip__img team-strip__img--duo" />
+              </span>
               <span class="team-strip__label" :aria-hidden="open === index">
                 <span class="team-strip__name font-fraunces text-xl leading-tight text-forest" x-text="person.name"></span>
                 <span class="mt-0.5 text-sm text-muted lg:hidden" x-text="person.role"></span>

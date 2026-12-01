@@ -524,30 +524,23 @@ html.intro-skip .final-layer {
   object-fit: cover;
   object-position: 50% 30%;
   transform: scale(var(--zoom, 1));
-  /* Closed strips are desaturated; the open one shows its true colors. */
-  filter: grayscale(1);
-  transition:
-    transform 700ms ease-out,
-    filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 700ms ease-out;
 }
 
-.team-strip.is-open .team-strip__img {
-  filter: none;
-}
-
-/* A sage veil over closed portraits pulls the gray toward the page
-   background; it lifts when the strip opens. */
-.team-strip__photo::after {
-  content: "";
+/* Closed strips are a forest-to-sage duotone of the portrait: a second copy
+   of the photo, recolored by the #team-duotone SVG filter (in index.html),
+   sits over the true-color one and fades out when the strip opens. It
+   recolors the pixels themselves, so nothing covers the photo. */
+.team-strip__img--duo {
   position: absolute;
   inset: 0;
-  background: var(--color-sage);
-  opacity: 0.25;
-  pointer-events: none;
-  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: url(#team-duotone);
+  transition:
+    transform 700ms ease-out,
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.team-strip.is-open .team-strip__photo::after {
+.team-strip.is-open .team-strip__img--duo {
   opacity: 0;
 }
 
@@ -684,8 +677,8 @@ html.intro-skip .final-layer {
   .team-strip,
   .team-strip::after,
   .team-strip__photo,
-  .team-strip__photo::after,
   .team-strip__img,
+  .team-strip__img--duo,
   .team-strip__label,
   .team-strip__sheet {
     transition: none;

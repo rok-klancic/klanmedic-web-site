@@ -10,7 +10,7 @@
 //   - header logo not clipped, CTA on one line
 //   - burger menu / desktop nav swap at the right breakpoints
 //   - service tile pattern + captions not clipped
-//   - team strips: click opens one strip, open portrait in color, closed grayscale
+//   - team strips: click opens one strip, open portrait in color, closed duotone
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
@@ -389,7 +389,7 @@ async function runWidth(browser, width, port) {
   await page.locator("#services").screenshot({ path: resolve(SHOTS, `${width}-services.png`) });
 
   // team strips: clicking a strip opens exactly that one; the open portrait is
-  // in full color, closed ones are grayscale
+  // in full color, closed ones are a forest/sage duotone
   {
     await page.locator("#team").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
@@ -397,19 +397,29 @@ async function runWidth(browser, width, port) {
     await page.waitForTimeout(1100);
     const team = await page.evaluate(() => {
       const strips = [...document.querySelectorAll("#team .team-strip")];
-      const filterOf = (el) => getComputedStyle(el.querySelector(".team-strip__img")).filter;
+      // Each strip has a true-color photo plus a duotone copy (#team-duotone
+      // filter) on top that fades out when the strip opens.
+      const duoOf = (el) => getComputedStyle(el.querySelector(".team-strip__img--duo"));
+      const baseOf = (el) => getComputedStyle(el.querySelector(".team-strip__img:not(.team-strip__img--duo)"));
       const open = strips.map((el, i) => (el.classList.contains("is-open") ? i : -1)).filter((i) => i >= 0);
+      const closed = strips.find((el) => !el.classList.contains("is-open"));
       return {
         count: strips.length,
         open,
-        openFilter: open.length ? filterOf(strips[open[0]]) : null,
-        closedFilter: filterOf(strips.find((el) => !el.classList.contains("is-open"))),
+        openDuoOpacity: open.length ? duoOf(strips[open[0]]).opacity : null,
+        openBaseFilter: open.length ? baseOf(strips[open[0]]).filter : null,
+        closedDuoOpacity: duoOf(closed).opacity,
+        closedDuoFilter: duoOf(closed).filter,
+        hasDuotoneFilter: !!document.querySelector("filter#team-duotone"),
       };
     });
     if (team.open.length !== 1 || team.open[0] !== 2)
       rec.problems.push(`team strip click did not open exactly strip 2 (open: ${JSON.stringify(team.open)} of ${team.count})`);
-    else if (team.openFilter !== "none") rec.problems.push(`open team portrait is not full color (filter: ${team.openFilter})`);
-    if (!/grayscale/.test(team.closedFilter)) rec.problems.push(`closed team portraits are not grayscale (filter: ${team.closedFilter})`);
+    else if (team.openDuoOpacity !== "0" || team.openBaseFilter !== "none")
+      rec.problems.push(`open team portrait is not full color (duotone opacity: ${team.openDuoOpacity}, base filter: ${team.openBaseFilter})`);
+    if (!team.hasDuotoneFilter) rec.problems.push("svg filter #team-duotone is missing from the page");
+    if (team.closedDuoOpacity !== "1" || !/team-duotone/.test(team.closedDuoFilter))
+      rec.problems.push(`closed team portraits are not duotone (opacity: ${team.closedDuoOpacity}, filter: ${team.closedDuoFilter})`);
     await page.locator("#team").screenshot({ path: resolve(SHOTS, `${width}-team.png`) });
   }
 
