@@ -520,7 +520,9 @@ async function runWidth(browser, width, port) {
         };
         requestAnimationFrame(tick);
       });
-      await page.locator("#team .team-strip").nth(5).click();
+      // Clicked from the page: Playwright's own click() first scrolls the strip
+      // into view, which would jump the row and spoil the log.
+      await page.evaluate(() => document.querySelectorAll("#team .team-strip")[5].click());
       await page.waitForTimeout(1500);
       const log = await page.evaluate(() => window.__scrollLog);
       const steps = log.slice(1).map((v, i) => Math.abs(v - log[i]));
