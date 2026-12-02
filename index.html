@@ -999,7 +999,7 @@
           </h2>
         </div>
 
-        <!-- Below lg: scroll-snap carousel; from lg: accordion. Auto-advance runs at both. -->
+        <!-- Below sm: centered scroll-snap carousel. sm to lg: strips in a swipable row. lg+: accordion. Auto-advance runs at every width. -->
         <div
           class="team-strips team-strips--veil mt-10 md:mt-12"
           x-ref="track"
@@ -1007,6 +1007,10 @@
           aria-roledescription="carousel"
           aria-label="Ekipa"
           @scroll.passive="onScroll()"
+          @wheel.passive="onWheel($event)"
+          @touchstart.passive="_touching = true"
+          @touchend.passive="touchEnd()"
+          @touchcancel.passive="touchEnd()"
           @mouseenter="pause(true)"
           @mouseleave="pause(false)"
           @focusin="pause(true)"
@@ -1030,7 +1034,6 @@
               </span>
               <span class="team-strip__label" :aria-hidden="!wide || open === index">
                 <span class="team-strip__name font-fraunces text-xl leading-tight text-forest" x-text="person.name"></span>
-                <span class="mt-0.5 text-sm text-muted lg:hidden" x-text="person.role"></span>
               </span>
               <span class="team-strip__sheet" :aria-hidden="wide && open !== index">
                 <span class="block font-fraunces text-xl leading-tight text-forest sm:text-2xl" x-text="person.name"></span>
@@ -1041,8 +1044,8 @@
           </template>
         </div>
 
-        <!-- Carousel dots (below lg only). -->
-        <div class="mt-3 flex justify-center lg:hidden">
+        <!-- Carousel dots (below sm only). -->
+        <div class="mt-3 flex justify-center sm:hidden">
           <template x-for="(person, index) in people" :key="person.name">
             <button
               type="button"

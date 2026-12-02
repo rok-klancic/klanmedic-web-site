@@ -10,8 +10,10 @@
 //   - header logo not clipped, CTA on one line
 //   - burger menu / desktop nav swap at the right breakpoints
 //   - service tile pattern + captions not clipped
-//   - team strips: auto-advance (375 + 1440 only), click opens one strip, open
-//     portrait in color, closed duotone; below lg a swipeable carousel with dots
+//   - team strips: auto-advance (375/768/1440 only), click opens one strip, open
+//     portrait in color, closed duotone; below sm a centered carousel whose open
+//     card is enlarged, sm..lg thin strips in a swipable row (the strip that
+//     settles at the left edge opens), lg+ the accordion
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
@@ -391,12 +393,13 @@ async function runWidth(browser, width, port) {
 
   // team strips: clicking a strip opens exactly that one; the open portrait is
   // in full color, closed ones are a forest/sage duotone. Before any click, the
-  // open strip advances by itself (checked at one carousel and one desktop
-  // width only: it costs ~7 s). Below lg the strips are a scroll-snap carousel.
+  // open strip advances by itself (checked at one width per layout only: it
+  // costs ~7 s). Below sm (640) the cards are a centered scroll-snap carousel;
+  // from sm to lg (1024) thin strips in a swipable row; from lg the accordion.
   {
     const openIndex = () =>
       page.evaluate(() => [...document.querySelectorAll("#team .team-strip")].findIndex((el) => el.classList.contains("is-open")));
-    if (width === 375 || width === 1440) {
+    if (width === 375 || width === 768 || width === 1440) {
       await page.mouse.move(2, 2); // keep the pointer off the strips: hovering pauses auto-advance
       await page.evaluate(() => document.querySelector("#team .team-strips").scrollIntoView({ block: "center" }));
       const before = await openIndex();
@@ -412,22 +415,80 @@ async function runWidth(browser, width, port) {
     await page.waitForTimeout(300);
     await page.locator("#team .team-strip").nth(2).click();
     await page.waitForTimeout(1100);
-    if (width < 1024) {
+    if (width < 640) {
+      // Phone: centered carousel, the open card is full size, neighbors smaller.
       const carousel = await page.evaluate(() => {
         const track = document.querySelector("#team .team-strips");
-        const card = document.querySelectorAll("#team .team-strip")[2].getBoundingClientRect();
+        const cards = [...document.querySelectorAll("#team .team-strip")];
+        const box = cards[2].getBoundingClientRect();
+        const tr = track.getBoundingClientRect();
+        const scaleOf = (el) => new DOMMatrix(getComputedStyle(el).transform).a;
         const dots = [...document.querySelectorAll("#team .team-dot")];
         return {
           scrollable: track.scrollWidth > track.clientWidth + 1,
-          cardInView: card.left >= -1 && card.right <= window.innerWidth + 1,
+          cardInView: box.left >= -1 && box.right <= window.innerWidth + 1,
+          centerOffset: Math.round(box.left + box.width / 2 - (tr.left + tr.width / 2)),
+          openScale: scaleOf(cards[2]),
+          neighborScale: scaleOf(cards[3]),
           dots: dots.length,
           currentDots: dots.map((d, i) => (d.getAttribute("aria-current") === "true" ? i : -1)).filter((i) => i >= 0),
         };
       });
       if (!carousel.scrollable) rec.problems.push("team carousel is not horizontally scrollable");
       if (!carousel.cardInView) rec.problems.push("team carousel: the selected card is not fully in the viewport");
+      if (Math.abs(carousel.centerOffset) > 4)
+        rec.problems.push(`team carousel: the selected card is not centered (off by ${carousel.centerOffset}px)`);
+      if (Math.abs(carousel.openScale - 1) > 0.01)
+        rec.problems.push(`team carousel: the open card is not full size (scale ${carousel.openScale})`);
+      if (carousel.neighborScale > 0.95)
+        rec.problems.push(`team carousel: a neighbor card is not smaller (scale ${carousel.neighborScale})`);
       if (carousel.dots !== 7 || carousel.currentDots.length !== 1 || carousel.currentDots[0] !== 2)
         rec.problems.push(`team carousel dots wrong (count ${carousel.dots}, current ${JSON.stringify(carousel.currentDots)})`);
+    } else if (width < 1024) {
+      // Tablet: thin strips in a row that does not fit; the open strip sits at
+      // the left edge, and a swipe that comes to rest opens the strip there.
+      const geometry = () =>
+        page.evaluate(() => {
+          const track = document.querySelector("#team .team-strips");
+          const strips = [...document.querySelectorAll("#team .team-strip")];
+          const tr = track.getBoundingClientRect();
+          const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+          const rects = strips.map((el) => el.getBoundingClientRect());
+          const open = strips.findIndex((el) => el.classList.contains("is-open"));
+          return {
+            scrollable: track.scrollWidth > track.clientWidth + 1,
+            open,
+            pad,
+            // each strip's left edge relative to the pad edge
+            offsets: rects.map((r) => Math.round(r.left - tr.left - pad)),
+            widths: rects.map((r) => Math.round(r.width)),
+            right: rects.map((r) => Math.round(r.right)),
+            dotsShown: [...document.querySelectorAll("#team .team-dot")].some((d) => d.offsetParent !== null),
+            innerWidth: window.innerWidth,
+          };
+        });
+      const g = await geometry();
+      if (!g.scrollable) rec.problems.push("team strips: the row is not horizontally scrollable");
+      if (g.open !== 2 || Math.abs(g.offsets[2]) > 3)
+        rec.problems.push(`team strips: the open strip is not at the left edge (open ${g.open}, offset ${g.offsets[2]}px)`);
+      if (g.right[2] > g.innerWidth + 1) rec.problems.push("team strips: the open strip is not fully in the viewport");
+      if (g.widths[2] < 2 * g.widths[3])
+        rec.problems.push(`team strips: the open strip is not much wider than a closed one (${g.widths[2]} vs ${g.widths[3]}px)`);
+      if (!(g.right[6] > g.innerWidth)) rec.problems.push("team strips: the last strips do not run off screen");
+      if (g.dotsShown) rec.problems.push("team strips: carousel dots must be hidden from sm");
+      // A swipe that comes to rest with strip 5 at the left edge opens it.
+      await page.waitForTimeout(400);
+      await page.evaluate((offset) => {
+        const track = document.querySelector("#team .team-strips");
+        track.scrollTo({ left: track.scrollLeft + offset, behavior: "instant" });
+      }, g.offsets[5]);
+      await page.waitForTimeout(1300);
+      const after = await geometry();
+      if (after.open !== 5 || Math.abs(after.offsets[5]) > 3)
+        rec.problems.push(`team strips: a swipe to strip 5 did not open it at the left edge (open ${after.open}, offset ${after.offsets[5]}px)`);
+      // The final checks below look at strip 2: put it back.
+      await page.locator("#team .team-strip").nth(2).click();
+      await page.waitForTimeout(1100);
     }
     const team = await page.evaluate(() => {
       const strips = [...document.querySelectorAll("#team .team-strip")];
@@ -454,7 +515,12 @@ async function runWidth(browser, width, port) {
     if (!team.hasDuotoneFilter) rec.problems.push("svg filter #team-duotone is missing from the page");
     if (team.closedDuoOpacity !== "1" || !/team-duotone/.test(team.closedDuoFilter))
       rec.problems.push(`closed team portraits are not duotone (opacity: ${team.closedDuoOpacity}, filter: ${team.closedDuoFilter})`);
-    await page.locator("#team").screenshot({ path: resolve(SHOTS, `${width}-team.png`) });
+    // A plain viewport shot: an element shot of #team (taller than the viewport
+    // at some widths) re-lays the page out and shows the strips at the wrong size.
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => document.querySelector("#team .team-strips").scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: resolve(SHOTS, `${width}-team.png`) });
   }
 
   // overflow after full scroll

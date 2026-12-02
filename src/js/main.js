@@ -546,21 +546,31 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Team: portrait strips. From lg they are a horizontal accordion (one strip
-  // open; hover with a short intent delay on pointer devices, click and focus
-  // always); below lg the same cards are a scroll-snap carousel and the card
-  // snapped in is the "open" one. Both auto-advance every 6 s while the strips
-  // are on screen. Auto-advance pauses while the pointer or focus is inside
-  // and while the tab is hidden, stops for good after any explicit choice
-  // (tap, swipe, dot, key focus) and never runs under prefers-reduced-motion.
-  // Portraits are square AVIFs in src/images/team/. Roles are placeholders
-  // until the real ones are known.
+  // Team: portrait strips, in three tiers (see the CSS comment):
+  //   - below sm: a centered scroll-snap carousel of cards. The card nearest
+  //     the middle is the "open" one (it enlarges, true color).
+  //   - sm to lg: thin strips with one wide open strip, in a swipable row that
+  //     does not fit. The strip that settles at the left edge after a swipe
+  //     opens; opening a strip (tap, swipe, auto-advance) glides it to the left
+  //     edge while it widens, so it never jumps.
+  //   - lg+: a horizontal accordion that fits; hover opens a strip after a
+  //     short intent delay on pointer devices, click and focus always do.
+  // Every width auto-advances every 6 s while the strips are on screen. It
+  // pauses while the pointer or focus is inside and while the tab is hidden,
+  // stops for good after any explicit choice (tap, swipe, dot, key focus) and
+  // never runs under prefers-reduced-motion. Portraits are square AVIFs in
+  // src/images/team/. Roles are placeholders until the real ones are known.
   Alpine.data("teamStrips", () => ({
     open: 0,
+    // wide: sm and up (strips); fits: lg and up (the whole row fits).
     wide: false,
+    fits: false,
     _intent: null,
     _timer: null,
     _raf: 0,
+    _pinRaf: 0,
+    _settle: null,
+    _touching: false,
     _paused: false,
     _stopped: false,
     _visible: false,
@@ -581,14 +591,19 @@ document.addEventListener("alpine:init", () => {
       src: `./src/images/team/${person.image}.avif`,
     })),
     init() {
-      const wide = window.matchMedia("(min-width: 64rem)");
-      this.wide = wide.matches;
-      wide.addEventListener("change", (event) => {
-        this.wide = event.matches;
+      const strips = window.matchMedia("(min-width: 40rem)");
+      const fits = window.matchMedia("(min-width: 64rem)");
+      this.wide = strips.matches;
+      this.fits = fits.matches;
+      const resync = () => {
+        this.wide = strips.matches;
+        this.fits = fits.matches;
         this._lockUntil = 0;
-        // Back to the carousel: bring the open card into view again.
+        // Layout changed: bring the open card or strip back into place.
         this.$nextTick(() => this.goTo(this.open, false));
-      });
+      };
+      strips.addEventListener("change", resync);
+      fits.addEventListener("change", resync);
       if (this._reduced) return;
       const observer = new IntersectionObserver(
         ([entry]) => {
@@ -616,39 +631,71 @@ document.addEventListener("alpine:init", () => {
       this.stop();
       this.goTo(index);
     },
-    // Opens a card; below lg also scrolls the carousel (horizontally only, so
-    // the page itself never moves) and ignores the resulting scroll events
+    // Opens a card or strip. Below lg it also moves the row (horizontally only,
+    // so the page itself never moves) and ignores the resulting scroll events
     // for a moment so they do not overwrite the choice.
     goTo(index, smooth = true) {
       this.open = index;
-      if (this.wide) return;
+      if (this.fits) return;
       const track = this.$refs.track;
-      const card = track && track.querySelectorAll(".team-strip")[index];
+      const cards = track ? track.querySelectorAll(".team-strip") : [];
+      const card = cards[index];
       if (!card) return;
-      const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-      const left =
-        track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
       const animate = smooth && !this._reduced;
+      if (this.wide) {
+        this._pin(track, cards, index, animate ? 600 : 0);
+        return;
+      }
+      // Carousel: bring the card's center to the middle of the track (the
+      // center does not move with the card's scale).
+      const tr = track.getBoundingClientRect();
+      const r = card.getBoundingClientRect();
+      const left = track.scrollLeft + (r.left + r.width / 2) - (tr.left + track.clientWidth / 2);
       this._lockUntil = Date.now() + (animate ? 1200 : 100);
       track.scrollTo({ left, behavior: animate ? "smooth" : "auto" });
     },
-    // The user swiped: the card nearest the left edge becomes the open one.
+    // Strips: keep strip `index` at the left edge while the strips resize.
+    // The strip's position changes on every frame of the width transition (the
+    // strip that closes may sit left of it), so the scroll position is
+    // eased towards its live position instead of using one scrollTo().
+    _pin(track, cards, index, duration) {
+      window.cancelAnimationFrame(this._pinRaf);
+      const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+      const target = () =>
+        track.scrollLeft + cards[index].getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+      const start = track.scrollLeft;
+      const tail = 150;
+      const t0 = performance.now();
+      this._lockUntil = Date.now() + duration + tail + 400;
+      track.classList.add("is-pinning");
+      const step = (now) => {
+        const elapsed = now - t0;
+        const t = duration ? Math.min(1, elapsed / duration) : 1;
+        track.scrollLeft = start + (target() - start) * (1 - Math.pow(1 - t, 3));
+        if (elapsed < duration + tail) this._pinRaf = window.requestAnimationFrame(step);
+        else track.classList.remove("is-pinning");
+      };
+      this._pinRaf = window.requestAnimationFrame(step);
+    },
+    // The user scrolled the row.
     onScroll() {
-      if (this.wide || Date.now() < this._lockUntil) return;
+      if (this.fits || Date.now() < this._lockUntil) return;
+      if (this.wide) {
+        // Strips: wait until the swipe has come to rest.
+        window.clearTimeout(this._settle);
+        this._settle = window.setTimeout(() => this._settleStrips(), 140);
+        return;
+      }
+      // Carousel: the card nearest the middle is the open one, live.
       window.cancelAnimationFrame(this._raf);
       this._raf = window.requestAnimationFrame(() => {
         const track = this.$refs.track;
-        const cards = [...track.querySelectorAll(".team-strip")];
-        if (!cards.length) return;
-        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) {
-          this.open = cards.length - 1;
-          return;
-        }
-        const edge = track.getBoundingClientRect().left;
+        const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
         let best = 0;
         let bestDistance = Infinity;
-        cards.forEach((card, i) => {
-          const distance = Math.abs(card.getBoundingClientRect().left - edge);
+        track.querySelectorAll(".team-strip").forEach((card, i) => {
+          const r = card.getBoundingClientRect();
+          const distance = Math.abs(r.left + r.width / 2 - mid);
           if (distance < bestDistance) {
             best = i;
             bestDistance = distance;
@@ -656,6 +703,31 @@ document.addEventListener("alpine:init", () => {
         });
         this.open = best;
       });
+    },
+    // The strip resting at the left edge opens.
+    _settleStrips() {
+      if (this.fits || this._touching || Date.now() < this._lockUntil) return;
+      const track = this.$refs.track;
+      const edge = track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
+      let best = 0;
+      let bestDistance = Infinity;
+      track.querySelectorAll(".team-strip").forEach((card, i) => {
+        const distance = Math.abs(card.getBoundingClientRect().left - edge);
+        if (distance < bestDistance) {
+          best = i;
+          bestDistance = distance;
+        }
+      });
+      if (best !== this.open) this.goTo(best);
+    },
+    touchEnd() {
+      this._touching = false;
+      this.onScroll();
+    },
+    // A sideways wheel or trackpad swipe is an explicit choice; a vertical one
+    // is just the page scrolling past.
+    onWheel(event) {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) this.stop();
     },
     // Auto-advance control.
     pause(on) {

@@ -471,56 +471,63 @@ html.intro-skip .final-layer {
 }
 
 /*
- * Team strips. From `lg` they are a horizontal accordion of portrait cards in
- * the same visual language as the service image cards (1rem radius, hairline/25
- * border, surface sheet, 4rem fade, 5% hover zoom). The square portrait is a
- * fixed-size "window" at the top of each strip (no zoom on open/close): a
- * closed strip shows a vertical slice of it, the open strip is exactly as
- * wide as the portrait, so the whole photo is shown with the name, role and
- * bio underneath (never over the photo). Below `lg` the strips are a
- * scroll-snap carousel instead: every card shows its whole portrait with the
- * name, role and bio underneath, and the next card peeks in from the right.
- * The card that is snapped in is the "open" one (true color); the others keep
- * the faint veil and desaturation.
+ * Team strips, in three tiers (all one markup):
+ *   - below `sm`: a centered scroll-snap carousel. Every card shows its whole
+ *     portrait with name, role and bio underneath; the card snapped to the
+ *     middle is the "open" one (true color, full size), its neighbors are a
+ *     little smaller and veiled.
+ *   - `sm` up to `lg`: the desktop strips (thin closed strips with the name set
+ *     vertically, one wide open strip), but in a row that does not fit: the
+ *     strips that don't fit run off screen and the row is swipable. The strip
+ *     that snaps to the left edge opens (see `teamStrips` in main.js).
+ *   - `lg`+: a horizontal accordion that always fits, in the same visual
+ *     language as the service image cards (1rem radius, hairline/25 border,
+ *     surface sheet, 4rem fade, 5% hover zoom). The square portrait is a
+ *     fixed-size "window" at the top of each strip (no zoom on open/close): a
+ *     closed strip shows a vertical slice of it, the open strip is exactly as
+ *     wide as the portrait, so the whole photo is shown with the name, role
+ *     and bio underneath (never over the photo).
  */
 .team-strips {
+  --card: min(76vw, 20rem);
   display: flex;
   flex-direction: row;
-  gap: 1rem;
+  gap: 0.75rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* Bleed to the screen edges (the section has px-6 / md:px-8), so cards slide
-     under the edge instead of being cut off at the text column. */
+  /* Bleed to the screen edges (the section has px-6), so cards slide under the
+     edge instead of being cut off at the text column. The side padding lets
+     the first and last card reach the middle (percentages here refer to the
+     section's content width, which is 3rem narrower than the track). */
   margin-inline: -1.5rem;
-  padding: 0.5rem 1.5rem;
-  scroll-padding-inline: 1.5rem;
+  padding: 0.5rem calc(50% + 1.5rem - var(--card) / 2);
 }
 
 .team-strips::-webkit-scrollbar {
   display: none;
 }
 
-@media (min-width: 48rem) {
-  .team-strips {
-    margin-inline: -2rem;
-    padding-inline: 2rem;
-    scroll-padding-inline: 2rem;
-  }
-}
-
 .team-strip {
   position: relative;
   display: flex;
-  flex: 0 0 min(82%, 20rem);
+  flex: 0 0 var(--card);
   flex-direction: column;
   overflow: hidden;
   text-align: left;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   background: var(--color-surface);
   border: 1px solid color-mix(in srgb, var(--color-hairline) 25%, transparent);
   border-radius: 1rem;
+  /* Neighbors of the snapped card are a little smaller; the open card grows to
+     full size as it reaches the middle. */
+  transform: scale(0.9);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-strip.is-open {
+  transform: none;
 }
 
 /* The photo box clips the hover zoom so it never spills onto the text. */
@@ -532,7 +539,7 @@ html.intro-skip .final-layer {
   overflow: hidden;
 }
 
-/* Soft fade at the foot of the portrait, as on the service cards. From `lg`
+/* Soft fade at the foot of the portrait, as on the service cards. From `sm`
    the fade belongs to the strip (`.team-strip::after`, see below). */
 .team-strip__photo::before {
   content: "";
@@ -572,8 +579,8 @@ html.intro-skip .final-layer {
   opacity: 0;
 }
 
-/* Closed strips also sit under a light veil that lifts on open. Below `lg`
-   it is a plain layer over the portrait; from `lg` it is merged into the
+/* Closed strips also sit under a light veil that lifts on open. Below `sm`
+   it is a plain layer over the portrait; from `sm` it is merged into the
    bottom fade (see `.team-strips--veil .team-strip::after` below), so the
    fade ends at the veil's strength and that veil covers the whole card. */
 @property --veil {
@@ -602,8 +609,8 @@ html.intro-skip .final-layer {
   }
 }
 
-/* Closed-state label (name and role beside a thumbnail, or set vertically
-   under the portrait): only used from `lg`. */
+/* Closed-state label (the name, set vertically under the portrait): only from
+   `sm`. */
 .team-strip__label {
   display: none;
 }
@@ -616,13 +623,7 @@ html.intro-skip .final-layer {
   padding: 1rem 1.25rem 1.25rem;
 }
 
-@media (min-width: 40rem) {
-  .team-strip__sheet {
-    padding-inline: 1.5rem;
-  }
-}
-
-/* Carousel dots (below `lg`): a 24px tap target around an 8px dot. */
+/* Carousel dots (below `sm`): a 24px tap target around an 8px dot. */
 .team-dot {
   position: relative;
   width: 1.5rem;
@@ -642,30 +643,40 @@ html.intro-skip .final-layer {
   background: var(--color-forest);
 }
 
-@media (min-width: 64rem) {
-  /* --s = width of the open strip (4/10 of the row) = side of the square
-     portrait. The row is portrait + 11rem for the text, so the open strip
-     shows the photo whole and the page below never jumps. */
+/* `sm` and up: strips. --c = width of a closed strip, --s = width of the open
+   strip = side of the square portrait, --pad = the section's side padding. */
+@media (min-width: 40rem) {
   .team-strips {
-    --s: calc(0.4 * (min(100vw, 80rem) - 10rem));
-    gap: 1rem;
-    height: calc(var(--s) + 11rem);
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
+    --pad: 1.5rem;
+    --c: 6rem;
+    --s: min(24rem, 50vw);
+    gap: 0.75rem;
+    /* Portrait + 11rem for the text + the track's own 1rem of vertical padding. */
+    height: calc(var(--s) + 12rem);
+    margin-inline: calc(-1 * var(--pad));
+    /* The end padding lets the last strips reach the left edge too, so that
+       every strip can be the leftmost (and so the open) one. */
+    padding: 0.5rem calc(100% + var(--pad) - var(--c)) 0.5rem var(--pad);
+    scroll-padding-inline-start: var(--pad);
+  }
+
+  /* While main.js glides the row to a newly opened strip, native snapping
+     would fight it. */
+  .team-strips.is-pinning {
     scroll-snap-type: none;
   }
 
   .team-strip,
   .team-strip.is-open {
     display: block;
-    flex: 1 1 0;
-    min-width: 0;
-    transition: flex-grow 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    flex: 0 0 var(--c);
+    transform: none;
+    scroll-snap-align: start;
+    transition: flex-basis 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .team-strip.is-open {
-    flex-grow: 4;
+    flex-basis: var(--s);
   }
 
   .team-strip__photo {
@@ -773,6 +784,39 @@ html.intro-skip .final-layer {
     transform: none;
     transition-duration: 300ms;
     transition-delay: 250ms;
+  }
+}
+
+@media (min-width: 48rem) {
+  .team-strips {
+    --pad: 2rem;
+  }
+}
+
+/* `lg` and up: the whole row fits, so the strips share it and nothing scrolls. */
+@media (min-width: 64rem) {
+  /* --s = width of the open strip (4/10 of the row) = side of the square
+     portrait. The row is portrait + 11rem for the text, so the open strip
+     shows the photo whole and the page below never jumps. */
+  .team-strips {
+    --s: calc(0.4 * (min(100vw, 80rem) - 10rem));
+    gap: 1rem;
+    height: calc(var(--s) + 11rem);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .team-strip,
+  .team-strip.is-open {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .team-strip.is-open {
+    flex-grow: 4;
   }
 }
 
