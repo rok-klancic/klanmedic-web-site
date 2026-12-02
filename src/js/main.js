@@ -552,7 +552,10 @@ document.addEventListener("alpine:init", () => {
   //   - sm to lg: thin strips with one wide open strip, in a swipable row that
   //     does not fit. The strip that settles at the left edge after a swipe
   //     opens; opening a strip (tap, swipe, auto-advance) glides it to the left
-  //     edge while it widens, so it never jumps.
+  //     edge while it widens, so it never jumps. The row ends flush with the
+  //     page padding (no empty space after the last strip), so the last
+  //     strips cannot reach the left edge: scrolled to the end, the last
+  //     strip opens.
   //   - lg+: a horizontal accordion that fits; hover opens a strip after a
   //     short intent delay on pointer devices, click and focus always do.
   // Every width auto-advances every 6 s while the strips are on screen. It
@@ -661,8 +664,14 @@ document.addEventListener("alpine:init", () => {
     _pin(track, cards, index, duration) {
       window.cancelAnimationFrame(this._pinRaf);
       const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-      const target = () =>
-        track.scrollLeft + cards[index].getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+      // Clamped to the end of the row: the last strips cannot reach the left
+      // edge, and an unclamped target would make the glide hit the end at
+      // full speed and stop dead.
+      const target = () => {
+        const edge =
+          track.scrollLeft + cards[index].getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+        return Math.max(0, Math.min(track.scrollWidth - track.clientWidth, edge));
+      };
       const start = track.scrollLeft;
       const tail = 150;
       const t0 = performance.now();
@@ -708,10 +717,17 @@ document.addEventListener("alpine:init", () => {
     _settleStrips() {
       if (this.fits || this._touching || Date.now() < this._lockUntil) return;
       const track = this.$refs.track;
+      const cards = track.querySelectorAll(".team-strip");
+      // Scrolled to the very end: the last strip is right-aligned and can never
+      // reach the left edge, so it is the one that opens.
+      if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) {
+        if (this.open !== cards.length - 1) this.goTo(cards.length - 1);
+        return;
+      }
       const edge = track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
       let best = 0;
       let bestDistance = Infinity;
-      track.querySelectorAll(".team-strip").forEach((card, i) => {
+      cards.forEach((card, i) => {
         const distance = Math.abs(card.getBoundingClientRect().left - edge);
         if (distance < bestDistance) {
           best = i;

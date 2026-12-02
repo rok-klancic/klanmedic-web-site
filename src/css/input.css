@@ -479,7 +479,8 @@ html.intro-skip .final-layer {
  *   - `sm` up to `lg`: the desktop strips (thin closed strips with the name set
  *     vertically, one wide open strip), but in a row that does not fit: the
  *     strips that don't fit run off screen and the row is swipable. The strip
- *     that snaps to the left edge opens (see `teamStrips` in main.js).
+ *     that snaps to the left edge opens (see `teamStrips` in main.js). The
+ *     last strip ends right-aligned, with no empty space after it.
  *   - `lg`+: a horizontal accordion that always fits, in the same visual
  *     language as the service image cards (1rem radius, hairline/25 border,
  *     surface sheet, 4rem fade, 5% hover zoom). The square portrait is a
@@ -654,9 +655,9 @@ html.intro-skip .final-layer {
     /* Portrait + 11rem for the text + the track's own 1rem of vertical padding. */
     height: calc(var(--s) + 12rem);
     margin-inline: calc(-1 * var(--pad));
-    /* The end padding lets the last strips reach the left edge too, so that
-       every strip can be the leftmost (and so the open) one. */
-    padding: 0.5rem calc(100% + var(--pad) - var(--c)) 0.5rem var(--pad);
+    /* The row ends flush with the section padding: scrolled to the end, the
+       last strip is right-aligned and no empty space is left beside it. */
+    padding: 0.5rem var(--pad);
     scroll-padding-inline-start: var(--pad);
   }
 

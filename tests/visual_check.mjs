@@ -476,16 +476,58 @@ async function runWidth(browser, width, port) {
         rec.problems.push(`team strips: the open strip is not much wider than a closed one (${g.widths[2]} vs ${g.widths[3]}px)`);
       if (!(g.right[6] > g.innerWidth)) rec.problems.push("team strips: the last strips do not run off screen");
       if (g.dotsShown) rec.problems.push("team strips: carousel dots must be hidden from sm");
-      // A swipe that comes to rest with strip 5 at the left edge opens it.
+      // A swipe that comes to rest with strip 1 at the left edge opens it.
       await page.waitForTimeout(400);
       await page.evaluate((offset) => {
         const track = document.querySelector("#team .team-strips");
         track.scrollTo({ left: track.scrollLeft + offset, behavior: "instant" });
-      }, g.offsets[5]);
+      }, g.offsets[1]);
       await page.waitForTimeout(1300);
       const after = await geometry();
-      if (after.open !== 5 || Math.abs(after.offsets[5]) > 3)
-        rec.problems.push(`team strips: a swipe to strip 5 did not open it at the left edge (open ${after.open}, offset ${after.offsets[5]}px)`);
+      if (after.open !== 1 || Math.abs(after.offsets[1]) > 3)
+        rec.problems.push(`team strips: a swipe to strip 1 did not open it at the left edge (open ${after.open}, offset ${after.offsets[1]}px)`);
+      // The row ends flush: a swipe to the end leaves the last strip
+      // right-aligned (no empty space after it), and that strip is the open one.
+      await page.evaluate(() => {
+        const track = document.querySelector("#team .team-strips");
+        track.scrollTo({ left: track.scrollWidth, behavior: "instant" });
+      });
+      await page.waitForTimeout(1300);
+      const end = await page.evaluate(() => {
+        const track = document.querySelector("#team .team-strips");
+        const strips = [...document.querySelectorAll("#team .team-strip")];
+        const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+        return {
+          open: strips.findIndex((el) => el.classList.contains("is-open")),
+          gap: Math.round(window.innerWidth - pad - strips[strips.length - 1].getBoundingClientRect().right),
+          atEnd: track.scrollLeft >= track.scrollWidth - track.clientWidth - 2,
+        };
+      });
+      if (!end.atEnd) rec.problems.push("team strips: a swipe to the end did not reach the end of the row");
+      if (end.open !== 6) rec.problems.push(`team strips: at the end of the row the last strip is not open (open ${end.open})`);
+      if (Math.abs(end.gap) > 3)
+        rec.problems.push(`team strips: the last strip is not right-aligned at the end of the row (off by ${end.gap}px)`);
+      // Opening a strip that cannot reach the left edge glides only as far as the
+      // row goes, and eases to a stop there instead of hitting the end at speed.
+      await page.locator("#team .team-strip").nth(0).click();
+      await page.waitForTimeout(1300);
+      await page.evaluate(() => {
+        const track = document.querySelector("#team .team-strips");
+        window.__scrollLog = [];
+        const tick = () => {
+          window.__scrollLog.push(track.scrollLeft);
+          if (window.__scrollLog.length < 90) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await page.locator("#team .team-strip").nth(5).click();
+      await page.waitForTimeout(1500);
+      const log = await page.evaluate(() => window.__scrollLog);
+      const steps = log.slice(1).map((v, i) => Math.abs(v - log[i]));
+      let lastMove = steps.length - 1;
+      while (lastMove > 0 && steps[lastMove] < 0.5) lastMove--;
+      if (steps[lastMove] > 4)
+        rec.problems.push(`team strips: the glide to a strip near the end stops abruptly (last step ${Math.round(steps[lastMove])}px)`);
       // The final checks below look at strip 2: put it back.
       await page.locator("#team .team-strip").nth(2).click();
       await page.waitForTimeout(1100);
