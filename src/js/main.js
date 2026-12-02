@@ -546,13 +546,26 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Team: a horizontal accordion of portrait strips. One strip
-  // is always open. Hover (pointer devices at lg+) opens with a short
-  // intent delay; click and focus always open. Portraits are square AVIFs in
-  // src/images/team/. Roles are placeholders until the real ones are known.
+  // Team: portrait strips. From lg they are a horizontal accordion (one strip
+  // open; hover with a short intent delay on pointer devices, click and focus
+  // always); below lg the same cards are a scroll-snap carousel and the card
+  // snapped in is the "open" one. Both auto-advance every 6 s while the strips
+  // are on screen. Auto-advance pauses while the pointer or focus is inside
+  // and while the tab is hidden, stops for good after any explicit choice
+  // (tap, swipe, dot, key focus) and never runs under prefers-reduced-motion.
+  // Portraits are square AVIFs in src/images/team/. Roles are placeholders
+  // until the real ones are known.
   Alpine.data("teamStrips", () => ({
     open: 0,
+    wide: false,
     _intent: null,
+    _timer: null,
+    _raf: 0,
+    _paused: false,
+    _stopped: false,
+    _visible: false,
+    _lockUntil: 0,
+    _reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     people: [
       { name: "Ana Kristina", image: "ana-kristina" },
       { name: "Eneja Kožuh", image: "eneja-kozuh" },
@@ -567,6 +580,26 @@ document.addEventListener("alpine:init", () => {
       bio: "Kratek opis: področje dela, izobrazba in pristop k pacientom.",
       src: `./src/images/team/${person.image}.avif`,
     })),
+    init() {
+      const wide = window.matchMedia("(min-width: 64rem)");
+      this.wide = wide.matches;
+      wide.addEventListener("change", (event) => {
+        this.wide = event.matches;
+        this._lockUntil = 0;
+        // Back to the carousel: bring the open card into view again.
+        this.$nextTick(() => this.goTo(this.open, false));
+      });
+      if (this._reduced) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          this._visible = entry.isIntersecting;
+          this._sync();
+        },
+        { threshold: 0.5 }
+      );
+      this.$nextTick(() => observer.observe(this.$refs.track));
+      document.addEventListener("visibilitychange", () => this._sync());
+    },
     hover(index) {
       if (!window.matchMedia("(hover: hover) and (min-width: 64rem)").matches) return;
       window.clearTimeout(this._intent);
@@ -577,9 +610,70 @@ document.addEventListener("alpine:init", () => {
     cancel() {
       window.clearTimeout(this._intent);
     },
+    // Click or focus on a card: an explicit choice.
     select(index) {
       window.clearTimeout(this._intent);
+      this.stop();
+      this.goTo(index);
+    },
+    // Opens a card; below lg also scrolls the carousel (horizontally only, so
+    // the page itself never moves) and ignores the resulting scroll events
+    // for a moment so they do not overwrite the choice.
+    goTo(index, smooth = true) {
       this.open = index;
+      if (this.wide) return;
+      const track = this.$refs.track;
+      const card = track && track.querySelectorAll(".team-strip")[index];
+      if (!card) return;
+      const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+      const left =
+        track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+      const animate = smooth && !this._reduced;
+      this._lockUntil = Date.now() + (animate ? 1200 : 100);
+      track.scrollTo({ left, behavior: animate ? "smooth" : "auto" });
+    },
+    // The user swiped: the card nearest the left edge becomes the open one.
+    onScroll() {
+      if (this.wide || Date.now() < this._lockUntil) return;
+      window.cancelAnimationFrame(this._raf);
+      this._raf = window.requestAnimationFrame(() => {
+        const track = this.$refs.track;
+        const cards = [...track.querySelectorAll(".team-strip")];
+        if (!cards.length) return;
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) {
+          this.open = cards.length - 1;
+          return;
+        }
+        const edge = track.getBoundingClientRect().left;
+        let best = 0;
+        let bestDistance = Infinity;
+        cards.forEach((card, i) => {
+          const distance = Math.abs(card.getBoundingClientRect().left - edge);
+          if (distance < bestDistance) {
+            best = i;
+            bestDistance = distance;
+          }
+        });
+        this.open = best;
+      });
+    },
+    // Auto-advance control.
+    pause(on) {
+      this._paused = on;
+      this._sync();
+    },
+    stop() {
+      this._stopped = true;
+      this._lockUntil = 0;
+      this._sync();
+    },
+    _sync() {
+      window.clearInterval(this._timer);
+      this._timer = null;
+      if (this._reduced || this._stopped || this._paused || !this._visible || document.hidden) return;
+      this._timer = window.setInterval(() => {
+        this.goTo((this.open + 1) % this.people.length);
+      }, 6000);
     },
   }));
 
@@ -827,7 +921,7 @@ document.addEventListener("alpine:init", () => {
   }));
 
   // Accordion list used for the sub-services on storitve/estetika/*.html.
-  // Same item shape as `subservices` (img is ignored). Rows open
+  // Same item shape as `subservices`; `img` is shown in the open panel. Rows open
   // independently; a link to "#sub-<slug>" (search results, shared links)
   // opens that row on load and on hashchange, so slugs must stay stable.
   Alpine.data("subserviceList", (items) => ({

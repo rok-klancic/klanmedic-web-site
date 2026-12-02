@@ -54,6 +54,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - The dark scrim (`bg-forest/65`) and the full-card haze are retired. Do not reintroduce them.
 
 ## Team section (`#team`, `teamStrips`)
-- A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `lg` the strips stack as bands.
-- Color marks state: the open portrait is in true color; closed portraits are `grayscale(1)` under a faint `sage` veil (`.team-strip__photo::after`). No new color tokens.
+- A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `lg` the same cards are a scroll-snap carousel (next card peeking in, dots below); the snapped card is the open one.
+- Auto-advance at every width: every 6s while the strips are on screen. It pauses on hover/focus inside and in a hidden tab, stops for good after any explicit choice (click, tap, swipe, dot, key focus), and never runs under `prefers-reduced-motion`.
+- Color marks state: the open portrait is in true color; closed portraits are only slightly desaturated (`#team-duotone` SVG filter, saturate 0.7). No new color tokens.
 - Skip the open/close and color transitions under `prefers-reduced-motion`.

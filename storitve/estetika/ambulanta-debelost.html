@@ -767,7 +767,10 @@
               >
                 <div class="sub-row-inner">
                   <div class="md:grid md:grid-cols-12 md:gap-x-6">
-                    <div class="pb-8 md:col-span-6 md:col-start-6">
+                    <div x-show="item.img" class="pb-6 md:col-span-4 md:col-start-1 md:row-start-1 md:pb-8">
+                      <img :src="item.img" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl border border-hairline/25 object-cover" />
+                    </div>
+                    <div class="pb-8 md:col-span-6 md:col-start-6 md:row-start-1">
                       <p
                         x-show="item.long"
                         class="max-w-[65ch] text-[15px] leading-relaxed text-forest sm:text-[17px]"

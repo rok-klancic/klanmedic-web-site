@@ -10,7 +10,8 @@
 //   - header logo not clipped, CTA on one line
 //   - burger menu / desktop nav swap at the right breakpoints
 //   - service tile pattern + captions not clipped
-//   - team strips: click opens one strip, open portrait in color, closed duotone
+//   - team strips: auto-advance (375 + 1440 only), click opens one strip, open
+//     portrait in color, closed duotone; below lg a swipeable carousel with dots
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
@@ -389,12 +390,45 @@ async function runWidth(browser, width, port) {
   await page.locator("#services").screenshot({ path: resolve(SHOTS, `${width}-services.png`) });
 
   // team strips: clicking a strip opens exactly that one; the open portrait is
-  // in full color, closed ones are a forest/sage duotone
+  // in full color, closed ones are a forest/sage duotone. Before any click, the
+  // open strip advances by itself (checked at one carousel and one desktop
+  // width only: it costs ~7 s). Below lg the strips are a scroll-snap carousel.
   {
+    const openIndex = () =>
+      page.evaluate(() => [...document.querySelectorAll("#team .team-strip")].findIndex((el) => el.classList.contains("is-open")));
+    if (width === 375 || width === 1440) {
+      await page.mouse.move(2, 2); // keep the pointer off the strips: hovering pauses auto-advance
+      await page.evaluate(() => document.querySelector("#team .team-strips").scrollIntoView({ block: "center" }));
+      const before = await openIndex();
+      await page.waitForTimeout(7000);
+      const after = await openIndex();
+      if (after === before) rec.problems.push(`team strips did not auto-advance (open stayed ${before})`);
+      if (width < 1024) {
+        const scrolled = await page.evaluate(() => document.querySelector("#team .team-strips").scrollLeft);
+        if (scrolled < 10) rec.problems.push(`team carousel did not scroll on auto-advance (scrollLeft=${scrolled})`);
+      }
+    }
     await page.locator("#team").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     await page.locator("#team .team-strip").nth(2).click();
     await page.waitForTimeout(1100);
+    if (width < 1024) {
+      const carousel = await page.evaluate(() => {
+        const track = document.querySelector("#team .team-strips");
+        const card = document.querySelectorAll("#team .team-strip")[2].getBoundingClientRect();
+        const dots = [...document.querySelectorAll("#team .team-dot")];
+        return {
+          scrollable: track.scrollWidth > track.clientWidth + 1,
+          cardInView: card.left >= -1 && card.right <= window.innerWidth + 1,
+          dots: dots.length,
+          currentDots: dots.map((d, i) => (d.getAttribute("aria-current") === "true" ? i : -1)).filter((i) => i >= 0),
+        };
+      });
+      if (!carousel.scrollable) rec.problems.push("team carousel is not horizontally scrollable");
+      if (!carousel.cardInView) rec.problems.push("team carousel: the selected card is not fully in the viewport");
+      if (carousel.dots !== 7 || carousel.currentDots.length !== 1 || carousel.currentDots[0] !== 2)
+        rec.problems.push(`team carousel dots wrong (count ${carousel.dots}, current ${JSON.stringify(carousel.currentDots)})`);
+    }
     const team = await page.evaluate(() => {
       const strips = [...document.querySelectorAll("#team .team-strip")];
       // Each strip has a true-color photo plus a duotone copy (#team-duotone
