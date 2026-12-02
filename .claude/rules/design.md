@@ -49,7 +49,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Subpages use the same container, grid, hairlines and type scale. No page-specific layouts unless the content demands it.
 
 ## Image cards and subpage heroes (light treatment only)
-- Image cards (`[data-image-card]`): photo on top (`.card-photo`), then a solid `surface` sheet (`.card-sheet`) that fades up into the photo. The sheet holds the title (`.card-sheet-title`), a description clamped to 2 lines (`.card-sheet-desc`) and the "Preberi več" action (`.card-sheet-action`). On hover or focus the sheet slides up to reveal the action; on touch devices it is always raised. Copy is `text-forest` (description `text-muted`). Every card has a 1px `border border-hairline/25` outline, a deliberate softer exception to the plain `border-hairline` rule.
+- Image cards (`[data-image-card]`): photo on top (`.card-photo`), then a solid `surface` sheet (`.card-sheet`) that fades up into the photo. The sheet holds the title (`.card-sheet-title`), a description clamped to 2 lines (`.card-sheet-desc`) and the "Preberi več" action (`.card-sheet-action`). On hover or focus the sheet slides up to reveal the action; on touch devices there is no action row: a bare arrow (no circle) sits at the sheet's right edge instead (label kept for screen readers), so the photo keeps its resting height. Copy is `text-forest` (description `text-muted`). Every card has a 1px `border border-hairline/25` outline, a deliberate softer exception to the plain `border-hairline` rule.
 - Subpage hero: full-bleed image under `bg-sage/80`, headline in `text-forest`, meta in `text-muted`, sand rule under the H1.
 - The dark scrim (`bg-forest/65`) and the full-card haze are retired. Do not reintroduce them.
 
