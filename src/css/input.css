@@ -355,24 +355,33 @@
   transform: scaleY(0);
 }
 
-.sub-row-title {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  transition: text-decoration-color 250ms ease;
+/* Side image of the estetika accordion (lg+): every row's photo is stacked in
+ * one frame and only the open row's fades in, so a swap is a pure crossfade
+ * with no flash while a new src loads. */
+.sub-figure {
+  opacity: 0;
+  transition: opacity 400ms ease;
 }
 
-.sub-row-head:hover .sub-row-title,
-.sub-row-head:focus-visible .sub-row-title,
-.sub-row.is-open .sub-row-title {
-  text-decoration-color: var(--color-hairline);
+.sub-figure.is-shown {
+  opacity: 1;
+}
+
+/* Frame of the side image (lg+): sticky and vertically centred in the visible
+ * screen below the fixed 5rem header. The frame is 4:3, so its height is 75cqw
+ * of its column (an @container) and half of that is 37.5cqw; max() keeps it
+ * clear of the header on short screens. The column stretches to the list's
+ * height, so the frame stays centred while the list scrolls and stops at the
+ * end of the list. */
+.sub-figure-frame {
+  position: sticky;
+  top: max(6rem, calc(2.5rem + 50svh - 37.5cqw));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sub-row-panel,
   .sub-row-icon .bar-v,
-  .sub-row-title {
+  .sub-figure {
     transition: none;
   }
 }

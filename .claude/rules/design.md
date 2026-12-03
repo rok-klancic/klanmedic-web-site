@@ -53,6 +53,14 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Subpage hero: full-bleed image under `bg-sage/80`, headline in `text-forest`, meta in `text-muted`, sand rule under the H1.
 - The dark scrim (`bg-forest/65`) and the full-card haze are retired. Do not reintroduce them.
 
+## Accordion with side image (estetika detail pages, `subserviceList`)
+- From `lg`: a 6/6 split inside the container, accordion on the left, 4:3 image frame on the right, sticky and vertically centred in the visible screen under the header (it stops where the list ends). Every row's photo is stacked in the frame and the open row's crossfades in (no motion under `prefers-reduced-motion`). The side image is `aria-hidden`.
+- One row open at a time, the first open on load (a `#sub-<slug>` link opens that row instead). Closing the open row keeps its photo showing.
+- Rows show only their title, never underlined.
+- Opening a row (tap or `#sub-<slug>` link) scrolls it to the centre of the visible screen below the header, in step with the panels' animation (a row taller than the screen: top just under the header). Under `prefers-reduced-motion` it jumps there.
+- Below `lg`: no side column; the open row shows its image under its text, small and centred in the row: 4:3, 80% of the row, max 20rem.
+- Photos are prepared at 4:3 (the shape of every frame). Optional per-item `focus` (e.g. `"50% 30%"`) = `object-position`, default centre. Never stretch images to the text height.
+
 ## Team section (`#team`, `teamStrips`)
 - A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `sm` the same cards are a centered scroll-snap carousel (neighbors peek in, dots below): the card in the middle is the open one, full size, with its neighbors a little smaller (about 90%). From `sm` to `lg` the strips look as at `lg` but run off screen in a swipable row; the strip that comes to rest at the left edge opens, and an opened strip glides to the left edge. The row ends flush with the page padding: at the end of the swipe the last strip is right-aligned (no empty space after it) and opens, and strips that cannot reach the left edge glide only as far as the row goes.
 - Auto-advance at every width: every 6s while the strips are on screen. It pauses on hover/focus inside and in a hidden tab, stops for good after any explicit choice (click, tap, swipe, dot, key focus), and never runs under `prefers-reduced-motion`.

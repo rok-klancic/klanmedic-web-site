@@ -1008,47 +1008,176 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
+  // Easing of the accordion panels' height transition (input.css), so the page
+  // scroll that centres an opened row can move in step with the panels.
+  const cubicBezier = (x1, y1, x2, y2) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    return (x) => {
+      let lo = 0, hi = 1, t = x;
+      for (let i = 0; i < 24; i++) {
+        const d = sx(t) - x;
+        if (Math.abs(d) < 1e-5) break;
+        if (d > 0) hi = t; else lo = t;
+        t = (lo + hi) / 2;
+      }
+      return sy(t);
+    };
+  };
+  const panelEase = cubicBezier(0.22, 1, 0.36, 1);
+
   // Accordion list used for the sub-services on storitve/estetika/*.html.
-  // Same item shape as `subservices`; `img` is shown in the open panel. Rows open
-  // independently; a link to "#sub-<slug>" (search results, shared links)
-  // opens that row on load and on hashchange, so slugs must stay stable.
+  // Same item shape as `subservices`. One row is open at a time, and the first
+  // is open on load. `shown` is the slug whose photo is displayed: from lg the
+  // photos are stacked in a sticky frame beside the list and the open row's
+  // fades in (closing a row keeps its photo up); below lg the open row shows
+  // its own `img` under its text, small and centred. Photos are prepared at
+  // 4:3, the shape of every frame; an optional `focus` ("50% 30%") sets
+  // object-position if a photo needs help staying in frame (default: centre).
+  // Rows show only their title. Opening a row (click, or a
+  // link to "#sub-<slug>" from search results or a shared link, on load and on
+  // hashchange) scrolls it to the centre of the visible screen, so it never
+  // opens off screen; slugs must stay stable.
   Alpine.data("subserviceList", (items) => ({
     items,
-    open: [],
+    open: null,
+    shown: null,
     reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     init() {
+      const slug = this.slugFromHash();
+      this.open = this.shown = slug ?? this.items[0]?.slug ?? null;
+      if (slug) {
+        // The rows exist once x-for has rendered and the fonts have settled;
+        // the layout is already final then (a row that starts open does not
+        // animate), so centre on the real geometry.
+        (document.fonts?.ready ?? Promise.resolve()).then(() =>
+          window.requestAnimationFrame(() => {
+            const row = document.getElementById("sub-" + slug);
+            if (row) this.centerNow(row);
+          })
+        );
+      }
       window.addEventListener("hashchange", () => this.openFromHash());
-      window.setTimeout(() => this.openFromHash(), 0);
     },
     isOpen(slug) {
-      return this.open.includes(slug);
+      return this.open === slug;
     },
     toggle(slug) {
-      this.open = this.isOpen(slug)
-        ? this.open.filter((s) => s !== slug)
-        : [...this.open, slug];
+      if (this.isOpen(slug)) this.open = null;
+      else this.openRow(slug);
+    },
+    slugFromHash() {
+      const match = /^#sub-(.+)$/.exec(window.location.hash);
+      const slug = match ? match[1] : null;
+      return slug && this.items.some((item) => item.slug === slug) ? slug : null;
     },
     openFromHash() {
-      const match = /^#sub-(.+)$/.exec(window.location.hash);
-      if (!match) return;
-      const slug = match[1];
-      if (!this.items.some((item) => item.slug === slug)) return;
-      if (!this.isOpen(slug)) this.open = [...this.open, slug];
-      // The row exists once x-for has rendered; html's scroll-padding-top
-      // clears the fixed header. Wait for the panel's height transition
-      // (450ms in input.css): while it runs the page is still short, so a
-      // row near the bottom would stop scrolling too early.
-      window.setTimeout(
-        () => {
-          const row = document.getElementById("sub-" + slug);
-          if (row)
-            row.scrollIntoView({
-              behavior: this.reduced ? "auto" : "smooth",
-              block: "start",
-            });
-        },
-        this.reduced ? 0 : 480
+      const slug = this.slugFromHash();
+      if (slug) this.openRow(slug);
+    },
+    // Opens a row and scrolls it to the centre of the visible area (between
+    // the fixed header and the bottom of the window). Opening collapses the
+    // open row, which moves everything below it, so the final layout is
+    // predicted from the current one before the state changes, and the scroll
+    // then runs with the panels' own easing: scroll and layout move as one
+    // motion, with no shift-then-jump.
+    openRow(slug) {
+      const row = document.getElementById("sub-" + slug);
+      if (!row) {
+        this.open = this.shown = slug;
+        return;
+      }
+      if (this.reduced) {
+        // No transitions: the next frame already has the final layout.
+        this.open = this.shown = slug;
+        window.requestAnimationFrame(() => this.centerNow(row));
+        return;
+      }
+      const h = (el) => el.getBoundingClientRect().height;
+      const natural = (r) => r.querySelector(".sub-row-inner").scrollHeight;
+      const rect = row.getBoundingClientRect();
+      const rowGrow = natural(row) - h(row.querySelector(".sub-row-panel"));
+      let top = rect.top;
+      let docGrow = rowGrow;
+      const prev =
+        this.open && this.open !== slug
+          ? document.getElementById("sub-" + this.open)
+          : null;
+      if (prev) {
+        // the open row closes
+        const drop = -h(prev.querySelector(".sub-row-panel"));
+        docGrow += drop;
+        // only a row above this one moves it
+        if (prev.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING)
+          top += drop;
+      }
+      const target = this.targetScroll(
+        top,
+        rect.height + rowGrow,
+        document.documentElement.scrollHeight + docGrow
       );
+      this.open = this.shown = slug;
+      this.glide(target);
+    },
+    centerNow(row) {
+      const r = row.getBoundingClientRect();
+      this.glide(
+        this.targetScroll(r.top, r.height, document.documentElement.scrollHeight)
+      );
+    },
+    // The scroll position that puts a block (top in viewport coordinates and
+    // height, both in the final layout) in the middle of the visible area; if
+    // it is taller than that, its top goes just under the header. Clamped to
+    // what the page can scroll.
+    targetScroll(top, height, docHeight) {
+      const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 80;
+      const view = window.innerHeight;
+      const room = view - header;
+      const margin = 16;
+      const y = window.scrollY;
+      const target =
+        height + 2 * margin <= room
+          ? y + top + height / 2 - (header + room / 2)
+          : y + top - (header + margin);
+      return Math.max(0, Math.min(target, docHeight - view));
+    },
+    // Scrolls to `target` over the panels' transition (instantly under reduced
+    // motion). Native scroll anchoring is switched off meanwhile so the two
+    // don't both correct, and any wheel, touch or key input hands the scroll
+    // back to the user. A new call cancels the previous one.
+    glide(target) {
+      this.releaseScroll?.();
+      const start = window.scrollY;
+      if (this.reduced || Math.abs(target - start) < 1) {
+        window.scrollTo({ top: target, behavior: "instant" });
+        return;
+      }
+      const root = document.documentElement;
+      const t0 = performance.now();
+      const types = ["wheel", "touchstart", "keydown"];
+      let frame = 0;
+      const stop = () => {
+        window.cancelAnimationFrame(frame);
+        root.style.overflowAnchor = "";
+        for (const type of types) window.removeEventListener(type, stop);
+        this.releaseScroll = null;
+      };
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / 450);
+        window.scrollTo({
+          top: start + (target - start) * panelEase(k),
+          behavior: "instant",
+        });
+        if (k < 1) frame = window.requestAnimationFrame(step);
+        else stop();
+      };
+      root.style.overflowAnchor = "none";
+      for (const type of types)
+        window.addEventListener(type, stop, { passive: true });
+      this.releaseScroll = stop;
+      frame = window.requestAnimationFrame(step);
     },
   }));
 });

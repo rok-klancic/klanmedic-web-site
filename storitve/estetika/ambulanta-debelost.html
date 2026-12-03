@@ -730,30 +730,27 @@
           Terapije in posegi
         </h2>
 
-        <ul
+        <div
           x-data='subserviceList([{"slug":"zdravljenje-z-zdravili","img":"../../src/images/services/estetika/estetika.png","title":"Zdravljenje z zdravili","short":"Zdravljenje debelosti z zdravili pod zdravniškim nadzorom.","long":"Pod zdravniškim nadzorom izvajamo zdravljenje debelosti z registriranimi zdravili:","bullets":["Wegovy","Mounjaro"],"meta":""},{"slug":"zelodcni-balon","img":"../../src/images/services/estetika/estetika.png","title":"Želodčni balon","short":"Nekirurška pomoč pri zmanjševanju telesne teže.","long":"Nekirurška metoda za pomoč pri zmanjševanju telesne teže. Želodčni balon zmanjša občutek lakote in pomaga pri nadzoru vnosa hrane ter vzpostavljanju novih prehranskih navad.","bullets":[],"meta":""},{"slug":"neinvazivni-tretmaji","img":"../../src/images/services/estetika/estetika.png","title":"Neinvazivni tretmaji za oblikovanje telesa","short":"Zmanjšanje maščobnih oblog, stimulacija mišic, učvrstitev kože.","long":"Po izgubi telesne teže ali kot podpora procesu hujšanja nudimo sodobne neinvazivne tretmaje za oblikovanje telesa:","bullets":["zmanjševanje maščobnih oblog","stimulacijo mišic","učvrstitev kože","zmanjševanje celulita"],"meta":"","appendix":{"long":"Pri tem uporabljamo sodobne aparature in tehnologije:","bullets":["lasersko oblikovanje postave","radiofrekvenčno terapijo","vakuumsko terapijo in limfno drenažo","ultrazvočno zmanjševanje maščob","funkcionalno magnetno stimulacijo mišic"]}},{"slug":"nutricionisticno-svetovanje","img":"../../src/images/services/estetika/estetika.png","title":"Nutricionistično svetovanje","short":"Individualni prehranski načrt in podpora pri spremembi navad.","long":"Naša izkušena nutricionistka pripravi individualni prehranski načrt glede na potrebe posameznika. Pacientom pomagamo:","bullets":["razumeti prehranske navade","vzpostaviti zdrav odnos do hrane","zmanjšati prenajedanje","doseči trajne rezultate brez strogih diet"],"meta":""},{"slug":"strokovno-vodena-vadba","img":"../../src/images/services/estetika/estetika.png","title":"Strokovno vodena vadba","short":"Program vadbe, prilagojen vaši pripravljenosti in ciljem.","long":"Gibanje je ključni del uspešnega hujšanja in dolgoročnega vzdrževanja rezultatov. Program vadbe prilagodimo telesni pripravljenosti, zdravstvenemu stanju in ciljem posameznika.","bullets":[],"meta":""}])'
-          class="mt-10 divide-y divide-hairline border-y border-hairline md:mt-12"
+          class="mt-10 md:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16"
         >
+        <ul class="divide-y divide-hairline border-y border-hairline lg:col-span-6">
           <template x-for="item in items" :key="item.slug">
             <li :id="'sub-' + item.slug" class="sub-row" :class="isOpen(item.slug) ? 'is-open' : ''">
               <h3>
                 <button
                   type="button"
-                  class="sub-row-head grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-sage md:grid-cols-12 md:py-7"
+                  class="sub-row-head grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-sage md:py-7"
                   @click="toggle(item.slug)"
                   :aria-expanded="isOpen(item.slug)"
                   :aria-controls="'sub-panel-' + item.slug"
                 >
                   <span
-                    class="sub-row-title col-start-1 font-fraunces text-xl leading-tight text-forest sm:text-2xl md:col-span-5"
+                    class="sub-row-title col-start-1 font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="col-start-1 row-start-2 mt-1.5 text-[15px] font-normal leading-snug text-muted sm:text-[17px] md:col-span-6 md:col-start-6 md:row-start-1 md:mt-0"
-                    x-text="item.short"
-                  ></span>
-                  <span
-                    class="col-start-2 row-span-2 row-start-1 justify-self-end text-forest md:col-span-1 md:col-start-12 md:row-span-1"
+                    class="col-start-2 justify-self-end text-forest"
                     aria-hidden="true"
                   ><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" class="sub-row-icon"><path d="M5 12h14" /><path class="bar-v" d="M12 5v14" /></svg></span>
                 </button>
@@ -766,45 +763,68 @@
                 x-effect="$el.inert = !isOpen(item.slug)"
               >
                 <div class="sub-row-inner">
-                  <div class="md:grid md:grid-cols-12 md:gap-x-6">
-                    <div x-show="item.img" class="pb-6 md:col-span-4 md:col-start-1 md:row-start-1 md:pb-8">
-                      <img :src="item.img" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl border border-hairline/25 object-cover" />
-                    </div>
-                    <div class="pb-8 md:col-span-6 md:col-start-6 md:row-start-1">
+                  <div class="pb-8">
+                    <div class="max-w-[65ch]">
                       <p
                         x-show="item.long"
-                        class="max-w-[65ch] text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                        class="text-[15px] leading-relaxed text-forest sm:text-[17px]"
                         x-text="item.long"
                       ></p>
-                  <ul x-show="item.bullets.length" class="mt-5 space-y-3">
-                    <template x-for="bullet in item.bullets" :key="bullet">
-                      <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
-                        <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
-                        <span x-text="bullet"></span>
-                      </li>
-                    </template>
-                  </ul>
+                      <ul x-show="item.bullets.length" class="mt-5 space-y-3">
+                        <template x-for="bullet in item.bullets" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
                       <p
                         x-show="item.appendix && item.appendix.long"
-                        class="mt-6 max-w-[65ch] text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                        class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]"
                         x-text="item.appendix ? item.appendix.long : ''"
                       ></p>
-                  <ul x-show="(item.appendix ? item.appendix.bullets : []).length" class="mt-3 space-y-3">
-                    <template x-for="bullet in (item.appendix ? item.appendix.bullets : [])" :key="bullet">
-                      <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
-                        <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
-                        <span x-text="bullet"></span>
-                      </li>
-                    </template>
-                  </ul>
+                      <ul x-show="(item.appendix ? item.appendix.bullets : []).length" class="mt-3 space-y-3">
+                        <template x-for="bullet in (item.appendix ? item.appendix.bullets : [])" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
                       <p x-show="item.meta" class="mt-6 text-sm text-muted" x-text="item.meta"></p>
                     </div>
+                    <img
+                      x-show="item.img"
+                      :src="item.img"
+                      :style="{ objectPosition: item.focus || 'center' }"
+                      alt=""
+                      loading="lazy"
+                      class="mx-auto mt-6 aspect-[4/3] w-4/5 max-w-[20rem] rounded-2xl border border-hairline/25 object-cover lg:hidden"
+                    />
                   </div>
                 </div>
               </div>
             </li>
           </template>
         </ul>
+        <div
+          class="@container hidden lg:col-span-6 lg:block"
+          aria-hidden="true"
+        >
+          <div class="sub-figure-frame aspect-[4/3] overflow-hidden rounded-2xl border border-hairline/25">
+            <template x-for="item in items.filter((i) => i.img)" :key="item.slug">
+              <img
+                :src="item.img"
+                :style="{ objectPosition: item.focus || 'center' }"
+                alt=""
+                loading="lazy"
+                class="sub-figure absolute inset-0 h-full w-full object-cover"
+                :class="shown === item.slug ? 'is-shown' : ''"
+              />
+            </template>
+          </div>
+        </div>
+        </div>
 
         <div class="mt-12 border-t border-hairline pt-6 md:mt-16">
           <a

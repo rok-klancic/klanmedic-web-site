@@ -717,30 +717,27 @@
           Terapije in posegi
         </h2>
 
-        <ul
+        <div
           x-data='subserviceList([{"slug":"pomlajevanje-koze","img":"../../src/images/services/estetika/estetika.png","title":"Pomlajevanje kože","short":"Laserji, radiofrekvenca in plazma, prilagojeni vaši koži.","long":"Pri pomlajevanju kože uporabljamo celosten in individualen pristop glede na analizo kože. Uporabljamo laserske terapije z laserjema SP Dynamis in StarWalker MaQX Fotona, radiofrekvenčno stimulacijo mišic FaceStim, frakcijsko plazmo z aparaturo Jovena Brera, nego s kislinskimi pilingi in LED terapijo z medicinsko certificirano napravo Dermalux TriWave. Z individualno kombinacijo terapij se osredotočimo na izboljšanje kvalitete kože in zmanjšanje znakov staranja, kot so gubice, pigmentni madeži, zmanjšan tonus kože, upadel videz obraza. S terapijami se lahko osredotočimo na izboljšanje kože na obrazu (4D pomlajevanje), vratu, dekolteju ali samo problematičnih področjih okrog oči (SmoothEye), čela in vek (VectorLift), ustnic (LipLase).","bullets":["Obraz — 4D pomlajevanje","Vrat in dekoltej","Področja okrog oči — SmoothEye","Čelo in veke — VectorLift","Ustnice — LipLase"],"meta":""},{"slug":"akne","img":"../../src/images/services/estetika/estetika.png","title":"Akne","short":"Čiščenje kože, pilingi in laser za zmanjšanje vnetja.","long":"Pri obravnavi aken uporabljamo celosten in individualen pristop glede na analizo kože. Uporabljamo atravmatsko čiščenje kože, nege s kislinskimi pilingi, lasersko terapijo za zmanjšanje vnetja pri aktivnih aknah z laserjem SP Dynamis, LED terapijo z medicinsko certificirano napravo Dermalux TriWave in lasersko terapijo za zmanjšanje brazgotin in pigmentacij po aknah z laserjem StarWalker MaQX Fotona. Z individualno kombinacijo terapij izboljšamo kožo z vnetnimi aknami, ogrci, pigmentnimi madeži in brazgotinami po aknah. Svetujemo tudi o uporabi kozmetike, domači negi ter prehrani.","bullets":[],"meta":""},{"slug":"hiperpigmentacije","img":"../../src/images/services/estetika/estetika.png","title":"Hiperpigmentacije","short":"Odstranjevanje sončnih peg, pigmentnih madežev in melazme.","long":"Za zmanjšanje sončnih peg, pegic, pigmentnih madežev in melazme na področju obraza, dekolteja in rok uporabljamo laserske terapije z laserjem StarWalker MaQX Fotona.","bullets":[],"meta":""},{"slug":"kuperoza","img":"../../src/images/services/estetika/estetika.png","title":"Kuperoza","short":"Lasersko odstranjevanje žilic in hemangiomov.","long":"Za odstranjevanje žilic in hemangiomov uporabljamo laserske terapije z laserjem SP Dynamis Fotona.","bullets":[],"meta":""},{"slug":"brazgotine","img":"../../src/images/services/estetika/estetika.png","title":"Brazgotine","short":"Zmanjšanje videza brazgotin na obrazu in telesu.","long":"Za odstranjevanje ali zmanjšanje videza brazgotin na obrazu in telesu uporabljamo laserske terapije z laserjema SP Dynamis Fotona in StarWalker MaQX.","bullets":[],"meta":""},{"slug":"odstranjevanje-dlak","img":"../../src/images/services/estetika/estetika.png","title":"Lasersko odstranjevanje dlak","short":"Trajno odstranjevanje dlak, prilagojeno vašemu fototipu.","long":"Za trajno odstranjevanje dlak na obrazu in telesu uporabljamo medicinski laser SP Dynamis Fotona. Učinkovito je za vse fototipe kože in večino tipov dlak, saj terapijo prilagodimo fototipu kože, barvi in debelini dlak ter globini lasnih mešičkov. Z laserjem lahko po več ponovitvah trajno uničimo dlako v dlačnem mešičku, brez da bi vplivali na kožo.","bullets":[],"meta":""}])'
-          class="mt-10 divide-y divide-hairline border-y border-hairline md:mt-12"
+          class="mt-10 md:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16"
         >
+        <ul class="divide-y divide-hairline border-y border-hairline lg:col-span-6">
           <template x-for="item in items" :key="item.slug">
             <li :id="'sub-' + item.slug" class="sub-row" :class="isOpen(item.slug) ? 'is-open' : ''">
               <h3>
                 <button
                   type="button"
-                  class="sub-row-head grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-sage md:grid-cols-12 md:py-7"
+                  class="sub-row-head grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-sage md:py-7"
                   @click="toggle(item.slug)"
                   :aria-expanded="isOpen(item.slug)"
                   :aria-controls="'sub-panel-' + item.slug"
                 >
                   <span
-                    class="sub-row-title col-start-1 font-fraunces text-xl leading-tight text-forest sm:text-2xl md:col-span-5"
+                    class="sub-row-title col-start-1 font-fraunces text-xl leading-tight text-forest sm:text-2xl"
                     x-text="item.title"
                   ></span>
                   <span
-                    class="col-start-1 row-start-2 mt-1.5 text-[15px] font-normal leading-snug text-muted sm:text-[17px] md:col-span-6 md:col-start-6 md:row-start-1 md:mt-0"
-                    x-text="item.short"
-                  ></span>
-                  <span
-                    class="col-start-2 row-span-2 row-start-1 justify-self-end text-forest md:col-span-1 md:col-start-12 md:row-span-1"
+                    class="col-start-2 justify-self-end text-forest"
                     aria-hidden="true"
                   ><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" class="sub-row-icon"><path d="M5 12h14" /><path class="bar-v" d="M12 5v14" /></svg></span>
                 </button>
@@ -753,45 +750,68 @@
                 x-effect="$el.inert = !isOpen(item.slug)"
               >
                 <div class="sub-row-inner">
-                  <div class="md:grid md:grid-cols-12 md:gap-x-6">
-                    <div x-show="item.img" class="pb-6 md:col-span-4 md:col-start-1 md:row-start-1 md:pb-8">
-                      <img :src="item.img" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl border border-hairline/25 object-cover" />
-                    </div>
-                    <div class="pb-8 md:col-span-6 md:col-start-6 md:row-start-1">
+                  <div class="pb-8">
+                    <div class="max-w-[65ch]">
                       <p
                         x-show="item.long"
-                        class="max-w-[65ch] text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                        class="text-[15px] leading-relaxed text-forest sm:text-[17px]"
                         x-text="item.long"
                       ></p>
-                  <ul x-show="item.bullets.length" class="mt-5 space-y-3">
-                    <template x-for="bullet in item.bullets" :key="bullet">
-                      <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
-                        <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
-                        <span x-text="bullet"></span>
-                      </li>
-                    </template>
-                  </ul>
+                      <ul x-show="item.bullets.length" class="mt-5 space-y-3">
+                        <template x-for="bullet in item.bullets" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
                       <p
                         x-show="item.appendix && item.appendix.long"
-                        class="mt-6 max-w-[65ch] text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                        class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]"
                         x-text="item.appendix ? item.appendix.long : ''"
                       ></p>
-                  <ul x-show="(item.appendix ? item.appendix.bullets : []).length" class="mt-3 space-y-3">
-                    <template x-for="bullet in (item.appendix ? item.appendix.bullets : [])" :key="bullet">
-                      <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
-                        <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
-                        <span x-text="bullet"></span>
-                      </li>
-                    </template>
-                  </ul>
+                      <ul x-show="(item.appendix ? item.appendix.bullets : []).length" class="mt-3 space-y-3">
+                        <template x-for="bullet in (item.appendix ? item.appendix.bullets : [])" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-muted sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest/40" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
                       <p x-show="item.meta" class="mt-6 text-sm text-muted" x-text="item.meta"></p>
                     </div>
+                    <img
+                      x-show="item.img"
+                      :src="item.img"
+                      :style="{ objectPosition: item.focus || 'center' }"
+                      alt=""
+                      loading="lazy"
+                      class="mx-auto mt-6 aspect-[4/3] w-4/5 max-w-[20rem] rounded-2xl border border-hairline/25 object-cover lg:hidden"
+                    />
                   </div>
                 </div>
               </div>
             </li>
           </template>
         </ul>
+        <div
+          class="@container hidden lg:col-span-6 lg:block"
+          aria-hidden="true"
+        >
+          <div class="sub-figure-frame aspect-[4/3] overflow-hidden rounded-2xl border border-hairline/25">
+            <template x-for="item in items.filter((i) => i.img)" :key="item.slug">
+              <img
+                :src="item.img"
+                :style="{ objectPosition: item.focus || 'center' }"
+                alt=""
+                loading="lazy"
+                class="sub-figure absolute inset-0 h-full w-full object-cover"
+                :class="shown === item.slug ? 'is-shown' : ''"
+              />
+            </template>
+          </div>
+        </div>
+        </div>
 
         <div class="mt-12 border-t border-hairline pt-6 md:mt-16">
           <a

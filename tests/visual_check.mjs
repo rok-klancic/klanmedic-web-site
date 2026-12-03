@@ -687,48 +687,161 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
 
   if (accordion) {
     const heads = page.locator(".sub-row-head");
-    // closed by default: every head collapsed, every panel inert
-    const startOpen = await page.locator(".sub-row.is-open").count();
-    if (startOpen !== 0) rec.problems.push(`${startOpen} rows open on load`);
-    const inertClosed = await page.evaluate(() =>
-      [...document.querySelectorAll(".sub-row-panel")].every((p) => p.inert)
+    // One row open at a time, the first on load: its head is expanded, its
+    // panel is not inert, every other panel is inert.
+    const openRows = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".sub-row")]
+          .map((r, i) => (r.classList.contains("is-open") ? i : -1))
+          .filter((i) => i >= 0)
+      );
+    const startOpen = await openRows();
+    if (startOpen.length !== 1 || startOpen[0] !== 0)
+      rec.problems.push(`expected only the first row open on load, got [${startOpen}]`);
+    const inertState = await page.evaluate(() =>
+      [...document.querySelectorAll(".sub-row-panel")].map((p) => p.inert)
     );
-    if (!inertClosed) rec.problems.push("closed rows are not inert");
-
-    // click opens a row, a second click closes it
-    await heads.first().scrollIntoViewIfNeeded();
-    await heads.first().click();
-    await page.waitForTimeout(700);
+    if (inertState[0] !== false || !inertState.slice(1).every(Boolean))
+      rec.problems.push("only the first row's panel should be non-inert on load");
     if ((await heads.first().getAttribute("aria-expanded")) !== "true")
-      rec.problems.push("row did not open (aria-expanded != true)");
+      rec.problems.push("first row head is not aria-expanded on load");
     const panelH = await page.evaluate(
       () => document.querySelector(".sub-row.is-open .sub-row-panel")?.getBoundingClientRect().height ?? 0
     );
     if (panelH < 20) rec.problems.push(`opened row has no visible panel (height ${panelH}px)`);
+
+    // Rows show only their title (no short description), and titles are never
+    // underlined.
+    const heads2 = await page.evaluate(() => ({
+      shorts: document.querySelectorAll(".sub-row-short").length,
+      decorations: [...document.querySelectorAll(".sub-row-title")].map(
+        (t) => getComputedStyle(t).textDecorationLine
+      ),
+    }));
+    if (heads2.shorts) rec.problems.push(`${heads2.shorts} short descriptions still in the rows`);
+    if (heads2.decorations.some((d) => d !== "none")) rec.problems.push("a row title is underlined");
+
+    // A row that was just opened must sit in view, centred in the area between
+    // the header and the bottom of the window (or, when taller than that, with
+    // its top just under the header). At the very end of the page the centre
+    // may not be reachable, so only visibility is required there.
+    const placement = (pg, id) =>
+      pg.evaluate((id) => {
+        const row = id ? document.getElementById(id) : document.querySelector(".sub-row.is-open");
+        const r = row.getBoundingClientRect();
+        const hb = document.querySelector("header").getBoundingClientRect().bottom;
+        const room = innerHeight - hb;
+        return {
+          top: r.top - hb,
+          bottom: innerHeight - r.bottom,
+          off: (r.top + r.bottom) / 2 - (hb + room / 2),
+          fits: r.height + 32 <= room,
+          atEnd: scrollY >= document.documentElement.scrollHeight - innerHeight - 2,
+        };
+      }, id);
+    const checkPlaced = (p, label) => {
+      if (p.fits) {
+        if (p.top < -2 || p.bottom < -2)
+          rec.problems.push(`${label}: opened row is not fully in view (top ${Math.round(p.top)}, bottom ${Math.round(p.bottom)})`);
+        else if (Math.abs(p.off) > 6 && !p.atEnd)
+          rec.problems.push(`${label}: opened row is ${Math.round(p.off)}px off the centre`);
+      } else if (Math.abs(p.top - 16) > 6 && !p.atEnd) {
+        rec.problems.push(`${label}: tall opened row should sit just under the header (top ${Math.round(p.top)}px)`);
+      }
+    };
+
+    // Images. From lg the open row's photo is the one shown in the sticky side
+    // frame (and the in-panel image is hidden); below lg the side frame is
+    // hidden and the open panel carries its own image.
+    const checkImages = async (label) => {
+      const s = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el || el.offsetParent === null) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 20 && r.height > 20;
+        };
+        const rows = [...document.querySelectorAll(".sub-row")];
+        const openIdx = rows.findIndex((r) => r.classList.contains("is-open"));
+        const figures = [...document.querySelectorAll(".sub-figure")];
+        const shown = figures.filter((f) => f.classList.contains("is-shown"));
+        const inPanel = openIdx >= 0 ? rows[openIdx].querySelector(".sub-row-inner img") : null;
+        // below lg the in-panel image sits under the text, smaller than the
+        // row and centred in it
+        let geo = null;
+        if (visible(inPanel)) {
+          const ir = inPanel.getBoundingClientRect();
+          const rr = rows[openIdx].getBoundingClientRect();
+          const text = rows[openIdx].querySelector(".sub-row-inner > div > div");
+          geo = {
+            imgW: ir.width,
+            rowW: rr.width,
+            centreOff: (ir.left + ir.right) / 2 - (rr.left + rr.right) / 2,
+            below: text ? ir.top >= text.getBoundingClientRect().bottom - 1 : true,
+          };
+        }
+        return {
+          geo,
+          split: window.innerWidth >= 1024,
+          openIdx,
+          figures: figures.length,
+          rows: rows.length,
+          shownCount: shown.length,
+          shownIdx: shown.length ? figures.indexOf(shown[0]) : -1,
+          shownVisible: shown.length ? visible(shown[0]) && getComputedStyle(shown[0]).opacity > 0.9 : false,
+          inPanelVisible: visible(inPanel),
+          anyFigureVisible: figures.some((f) => visible(f)),
+        };
+      });
+      if (s.split) {
+        if (s.shownCount !== 1) rec.problems.push(`${label}: expected 1 side image shown, got ${s.shownCount}`);
+        else if (!s.shownVisible) rec.problems.push(`${label}: side image not visible`);
+        if (s.figures === s.rows && s.openIdx >= 0 && s.shownIdx !== s.openIdx)
+          rec.problems.push(`${label}: side image is #${s.shownIdx}, open row is #${s.openIdx}`);
+        if (s.inPanelVisible) rec.problems.push(`${label}: in-panel image visible in the split layout`);
+      } else {
+        if (s.anyFigureVisible) rec.problems.push(`${label}: side image visible below lg`);
+        if (s.openIdx >= 0 && !s.inPanelVisible) rec.problems.push(`${label}: open panel has no visible image`);
+        if (s.geo) {
+          if (!s.geo.below) rec.problems.push(`${label}: in-panel image is not below the text`);
+          if (s.geo.imgW > s.geo.rowW * 0.9)
+            rec.problems.push(`${label}: in-panel image is not smaller than the row (${Math.round(s.geo.imgW)} of ${Math.round(s.geo.rowW)}px)`);
+          if (Math.abs(s.geo.centreOff) > 3)
+            rec.problems.push(`${label}: in-panel image is ${Math.round(s.geo.centreOff)}px off the row's centre`);
+        }
+      }
+    };
+    await checkImages("on load");
     await page.screenshot({ path: resolve(SHOTS, `${width}-${name}-expanded.png`) });
-    // rows open independently
+
+    // opening another row closes the first (only one open) and swaps the image
     if (cards > 1) {
       await heads.last().scrollIntoViewIfNeeded();
       await heads.last().click();
-      await page.waitForTimeout(700);
-      const both = await page.locator(".sub-row.is-open").count();
-      if (both !== 2) rec.problems.push(`expected 2 independently open rows, got ${both}`);
+      await page.waitForTimeout(800);
+      const afterOpen = await openRows();
+      if (afterOpen.length !== 1 || afterOpen[0] !== cards - 1)
+        rec.problems.push(`expected only the last row open after clicking it, got [${afterOpen}]`);
+      if ((await heads.first().getAttribute("aria-expanded")) !== "false")
+        rec.problems.push("first row stayed expanded when another row opened");
+      await checkImages("after opening the last row");
+      checkPlaced(await placement(page), "after opening the last row");
+      // clicking the open row closes it; the photo stays up
       await heads.last().click();
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(800);
+      if ((await openRows()).length !== 0) rec.problems.push("row did not close on second click");
+      if (width >= 1024) {
+        const stillShown = await page.locator(".sub-figure.is-shown").count();
+        if (stillShown !== 1) rec.problems.push(`side image should stay up after closing, ${stillShown} shown`);
+      }
     }
-    await heads.first().click();
-    await page.waitForTimeout(700);
-    if ((await page.locator(".sub-row.is-open").count()) !== 0)
-      rec.problems.push("row did not close on second click");
 
-    // keyboard: Enter on a focused head toggles it
+    // keyboard: Enter on a focused head opens it
     await heads.first().focus();
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(800);
     if ((await heads.first().getAttribute("aria-expanded")) !== "true")
       rec.problems.push("Enter did not open the focused row");
-    await heads.first().click();
-    await page.waitForTimeout(700);
+    await checkImages("after Enter");
 
     // overflow at bottom
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -745,13 +858,17 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
     const deepState = await deep.evaluate((id) => {
       const row = document.getElementById(id);
       return row
-        ? { open: row.classList.contains("is-open"), top: Math.round(row.getBoundingClientRect().top) }
+        ? {
+            open: row.classList.contains("is-open"),
+            openCount: document.querySelectorAll(".sub-row.is-open").length,
+          }
         : null;
     }, lastSlug);
     if (!deepState || !deepState.open)
       rec.problems.push(`deep link #${lastSlug} did not open its row`);
-    else if (deepState.top < 80 || deepState.top > 130)
-      rec.problems.push(`deep link #${lastSlug} opened its row but did not scroll to it (top=${deepState.top}px)`);
+    else if (deepState.openCount !== 1)
+      rec.problems.push(`deep link #${lastSlug}: expected it to be the only open row, got ${deepState.openCount}`);
+    else checkPlaced(await placement(deep, lastSlug), `deep link #${lastSlug}`);
 
     await context.close();
     return rec;
