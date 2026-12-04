@@ -75,7 +75,7 @@ Non-negotiables (full detail in `DESIGN.md`):
   pure `#FFFFFF` surfaces — use `#FAFAF7` for cards.
 - Type is Fraunces (display) + Manrope (body). No Inter, no system fallbacks
   as the visible choice.
-- Container is `max-w-[80rem]`; hero is a 5/7 split (copy 5 cols, image 7);
+- Container is `max-w-site` (150rem, `--container-site` in `@theme`; padding `px-6 md:px-8 lg:px-10 2xl:px-16`); hero is a 5/7 split (copy 5 cols, image 7);
   sections separated by 1px hairlines in `border-hairline`, not by extra
   whitespace alone.
 - Sand is rationed: signature rule under the hero, plus at most two section

@@ -11,6 +11,12 @@
   --font-fraunces: "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
+  /* Page container (`max-w-site`): full width up to 2400px, centered beyond. */
+  --container-site: 150rem;
+
+  /* Ultrawide step (`3xl:`), for the few adjustments above 1920px. */
+  --breakpoint-3xl: 120rem;
+
   --animate-row-rise: row-rise 0.6s ease-out 1 backwards;
 
   @keyframes row-rise {
@@ -840,14 +846,26 @@ html.intro-skip .final-layer {
 
 /* `lg` and up: the whole row fits, so the strips share it and nothing scrolls. */
 @media (min-width: 64rem) {
-  /* --s = width of the open strip (4/10 of the row) = side of the square
-     portrait. The row is portrait + 11rem for the text, so the open strip
-     shows the photo whole and the page below never jumps. */
+  /* --row = width the strip row may take: the viewport minus the page
+     padding (2.5rem a side), capped at 96rem so the portraits don't grow
+     with the 150rem container.
+     --s = side of the square portrait = width of the open strip (4/10 of
+     the row, less 6 gaps of 1rem). It is the smaller of that width-based
+     size and a height-based one: the section (6rem padding top and bottom,
+     ~3.75rem heading, the 11rem text below the portrait) must fit one
+     screen, so --s <= 100svh - 30rem. 16rem is a floor for very short
+     windows.
+     The row is portrait + 11rem for the text, so the open strip shows the
+     photo whole and the page below never jumps. Its max-width is the row
+     width at which the open strip equals --s (= --row when width is the
+     limit); the row is centered under the centered heading. */
   .team-strips {
-    --s: calc(0.4 * (min(100vw, 80rem) - 10rem));
+    --row: min(100vw - 5rem, 96rem);
+    --s: max(16rem, min(0.4 * (var(--row) - 6rem), 100svh - 30rem));
+    max-width: calc(2.5 * var(--s) + 6rem);
     gap: 1rem;
     height: calc(var(--s) + 11rem);
-    margin-inline: 0;
+    margin-inline: auto;
     padding: 0;
     overflow: visible;
     scroll-snap-type: none;
@@ -862,6 +880,13 @@ html.intro-skip .final-layer {
 
   .team-strip.is-open {
     flex-grow: 4;
+  }
+}
+
+/* `2xl` and up: the page padding grows to 4rem a side. */
+@media (min-width: 96rem) {
+  .team-strips {
+    --row: min(100vw - 8rem, 96rem);
   }
 }
 

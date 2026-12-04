@@ -48,7 +48,14 @@ const SHOTS = resolve(HERE, "screenshots");
 
 // Viewport widths to test. Keep in sync with the breakpoints used in
 // index.html (currently sm=640, lg=1024).
-const WIDTHS = [375, 640, 768, 1024, 1440];
+const WIDTHS = [375, 640, 768, 1024, 1440, 1920, 2560, 3440];
+
+// Viewport height for a width: phone, desktop, or a real ultrawide (3440x1440).
+function viewportHeight(width) {
+  if (width < 800) return 812;
+  if (width >= 3000) return 1440;
+  return 900;
+}
 
 // Anchors that intentionally point at pages that do not exist yet.
 // Updated for the narocanje/urnik/cenik pages: all nav anchors now point
@@ -109,7 +116,7 @@ const SUBPAGES = [
 // The Estetika hub is a link-card page: no expandable cards, each card
 // navigates to a deeper page.
 const HUB = { path: "storitve/estetika.html" };
-const SUBPAGE_WIDTHS = [375, 1440];
+const SUBPAGE_WIDTHS = [375, 1440, 1920, 3440];
 
 // Active-page markers in the header: aria-current="page" on the current
 // item (desktop + mobile markup are both in the DOM; the breadcrumb also
@@ -227,7 +234,7 @@ function checkCardTitleAlignment(rec, offsets, label) {
 }
 
 async function runWidth(browser, width, port) {
-  const height = width < 800 ? 812 : 900;
+  const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const rec = { width, problems: [] };
@@ -590,7 +597,7 @@ async function runWidth(browser, width, port) {
 }
 
 async function runSubpage(browser, width, port, path, cardCount, intro = null, lead = null) {
-  const height = width < 800 ? 812 : 900;
+  const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const name = path
@@ -896,10 +903,10 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
   if (!revealed) rec.problems.push("cards still hidden after reveal");
   checkCardTitleAlignment(rec, await page.evaluate(JS.cardTitleOffsets), name);
 
-  // grid columns: 1 on phones, 2 on sm/md, 3 on lg and up. Measured after
+  // grid columns: 1 on phones, 2 on sm/md, 3 on lg, 4 on 2xl and up. Measured after
   // the reveal, since the entrance transform's stagger delays otherwise
   // break rows into single-card groups mid-flight.
-  const expectedColumns = width >= 1024 ? 3 : width >= 640 ? 2 : 1;
+  const expectedColumns = width >= 1536 ? 4 : width >= 1024 ? 3 : width >= 640 ? 2 : 1;
   const columns = await page.evaluate(() => {
     const rows = new Map();
     [...document.querySelectorAll("[data-card]")].forEach((card) => {
@@ -1020,7 +1027,12 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
     rec.problems.push(`deep link #${lastId} did not open its card (${await deepOpen.count()} open panels)`);
   else {
     const deepTop = await deep.evaluate(JS.openPanelTop);
-    if (deepTop === null || deepTop < 80 || deepTop > 130)
+    // On a very tall viewport the page bottom can stop the scroll short of the
+    // header: then the panel sits as high as the page allows, which is fine.
+    const deepAtBottom = await deep.evaluate(
+      () => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2,
+    );
+    if (deepTop === null || (!deepAtBottom && (deepTop < 80 || deepTop > 130)))
       rec.problems.push(`deep link #${lastId} opened its card but did not scroll to it (panel top=${deepTop}px)`);
   }
 
@@ -1031,7 +1043,7 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
 // The Estetika hub: 8 plain link-cards (no expandable panels), every card
 // leads to a detail page that does have expandable cards.
 async function runHub(browser, width, port, path) {
-  const height = width < 800 ? 812 : 900;
+  const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const name = path
@@ -1107,7 +1119,7 @@ async function runHub(browser, width, port, path) {
 }
 
 async function runInfoPage(browser, width, port, path) {
-  const height = width < 800 ? 812 : 900;
+  const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const name = path.replace(".html", "");
@@ -1236,7 +1248,7 @@ async function runInfoPage(browser, width, port, path) {
 // Following search results: a card result on another page navigates there and
 // opens that card; a card result on the same page opens it without a reload.
 async function runSearchNav(browser, width, port) {
-  const height = width < 800 ? 812 : 900;
+  const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const rec = { width, subpage: "search-navigation", problems: [] };

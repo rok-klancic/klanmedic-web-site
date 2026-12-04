@@ -32,7 +32,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 ## Type: Fraunces (display) + Manrope (body). No other faces.
 | Role | Classes |
 | --- | --- |
-| Hero H1 | `font-fraunces`, weight 500, 72/80/96px (`text-7xl`/`text-8xl`). The current hero uses an arbitrary ramp (`text-[44px]` → `lg:text-[88px]`); keep the phone step that fits |
+| Hero H1 | `font-fraunces`, weight 500, 72/80/96px (`text-7xl`/`text-8xl`). The current hero uses an arbitrary ramp (`text-[44px]` → `lg:text-[88px]` → `3xl:text-[112px]`); keep the phone step that fits |
 | Section title | `font-fraunces text-4xl` (36/40px) |
 | Subheading | `text-xl`/`text-2xl`, Manrope 500. Fraunces headings use `text-xl` below `sm` |
 | Body | `text-[15px] sm:text-[17px]`, Manrope 400 |
@@ -43,9 +43,11 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Diacritics (š, č, ž, ù, à, é) must render. Both fonts load Latin Extended.
 
 ## Layout
-- Container is `max-w-[80rem]`, centered, on a 12-col grid that collapses below `md`.
+- Container is `max-w-site` (`--container-site`: 150rem = 2400px; `3xl` breakpoint = 120rem for ultrawide steps), centered, with side padding `px-6 md:px-8 lg:px-10 2xl:px-16`, on a 12-col grid that collapses below `md`.
 - Vertical rhythm: `py-24` between sections, `py-12` within a section. Major sections are separated by a 1px `border-hairline` rule, not whitespace alone.
-- **Hero:** copy in 5 cols (`lg:col-span-5`) and image in 7 (`lg:col-span-7`). Below `sm` the image is omitted and the copy is vertically centered. From `sm` to `lg` the eyebrow and H1 take a full-width row, then copy and image share a 5/7 row below, with a 24px gutter at `sm` and 40px at `md`. From `lg` it is side by side. The centered hairline dash between hero and services is desktop only.
+- Service card grids (`.sub-grid`, the estetika hub) are 1 column on phones, 2 from `sm`, 3 from `lg` and 4 from `2xl`.
+- **Hero:** copy in 5 cols (`lg:col-span-5`) and image in 7 (`lg:col-span-7`). Below `sm` the image is omitted and the copy is vertically centered. From `sm` to `lg` the eyebrow and H1 take a full-width row, then copy and image share a 5/7 row below, with a 24px gutter at `sm` and 40px at `md`. From `lg` it is side by side, with the image capped to the screen height (`max-h-[max(20rem,calc(100svh-14rem))]`) and right-aligned in its 7 cols, so the hero fits one screen. The centered hairline dash between hero and services is desktop only.
+- Cenik price lists (`<ul class="lg:col-span-8">`) are capped at `3xl:max-w-[64rem]` so labels and prices do not drift apart on ultrawide.
 - Subpages use the same container, grid, hairlines and type scale. No page-specific layouts unless the content demands it.
 
 ## Image cards and subpage heroes (light treatment only)
@@ -62,7 +64,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Photos are prepared at 4:3 (the shape of every frame). Optional per-item `focus` (e.g. `"50% 30%"`) = `object-position`, default centre. Never stretch images to the text height.
 
 ## Team section (`#team`, `teamStrips`)
-- A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `sm` the same cards are a centered scroll-snap carousel (neighbors peek in, dots below): the card in the middle is the open one, full size, with its neighbors a little smaller (about 90%). From `sm` to `lg` the strips look as at `lg` but run off screen in a swipable row; the strip that comes to rest at the left edge opens, and an opened strip glides to the left edge. The row ends flush with the page padding: at the end of the swipe the last strip is right-aligned (no empty space after it) and opens, and strips that cannot reach the left edge glide only as far as the row goes.
+- A row of expanding portrait strips (square portraits in `src/images/team/`). Exactly one strip is open at a time; click and focus always open one, hover opens it at `lg`+ on pointer devices after a 120ms intent delay. Below `sm` the same cards are a centered scroll-snap carousel (neighbors peek in, dots below): the card in the middle is the open one, full size, with its neighbors a little smaller (about 90%). From `lg` the row is centered and sized to fit one screen height: the square portrait (= the open strip) is the smaller of 4/10 of the row width (row at most 96rem) and `100svh − 30rem`, never below 16rem. From `sm` to `lg` the strips look as at `lg` but run off screen in a swipable row; the strip that comes to rest at the left edge opens, and an opened strip glides to the left edge. The row ends flush with the page padding: at the end of the swipe the last strip is right-aligned (no empty space after it) and opens, and strips that cannot reach the left edge glide only as far as the row goes.
 - Auto-advance at every width: every 6s while the strips are on screen. It pauses on hover/focus inside and in a hidden tab, stops for good after any explicit choice (click, tap, swipe, dot, key focus), and never runs under `prefers-reduced-motion`.
 - Color marks state: the open portrait is in true color; closed portraits are only slightly desaturated (`#team-duotone` SVG filter, saturate 0.7). No new color tokens.
 - Skip the open/close and color transitions under `prefers-reduced-motion`.

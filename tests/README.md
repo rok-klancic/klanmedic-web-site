@@ -1,7 +1,7 @@
 # Visual smoke test
 
 `npm run test:visual` opens the site in headless Chromium at five viewport
-widths (375 / 640 / 768 / 1024 / 1440), passes the hero intro gate like a real
+widths (375 / 640 / 768 / 1024 / 1440 / 1920 / 2560 / 3440, the last at 1440px tall like a real ultrawide monitor), passes the hero intro gate like a real
 visitor, and asserts layout invariants: no horizontal overflow, header logo
 not clipped, CTA on one line, burger/desktop-nav breakpoint behavior, service
 tile pattern, no clipped captions, team image swap, font loading, no console
