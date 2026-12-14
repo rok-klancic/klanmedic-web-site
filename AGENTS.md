@@ -28,11 +28,14 @@ features that need a real HTTP origin.
 - `index.html` — landing page. Sections: `#home`, `#services`, `#o-kliniki`,
   `#team`, `#narocanje-cta`.
 - `narocanje.html`, `urnik.html`, `cenik.html` — info pages.
-- `storitve/zobozdravstvo.html`, `storitve/interna-medicina.html` — service
-  pages with expandable subservice cards.
-- `storitve/estetika.html` — hub of link-cards; detail pages live in
-  `storitve/estetika/*.html` and list their sub-services as an accordion
-  (`subserviceList`, `.sub-row*` hooks) instead of cards.
+- `storitve/interna-medicina.html` — service page with expandable subservice
+  cards.
+- `storitve/estetika.html` and `storitve/zobozdravstvo.html` — hubs of
+  link-cards; detail pages live in `storitve/estetika/*.html` and
+  `storitve/zobozdravstvo/*.html`. They are plain text or list their
+  sub-services as an accordion (`subserviceList`, `.sub-row*` hooks) instead
+  of cards. The header nav has a second level (desktop flyout, mobile nested
+  list) for both Estetika and Zobozdravstvo.
 - `intro-2.html` — experimental intro, not linked from the nav.
 - The header/nav markup is duplicated in every page; a nav change must be
   applied to all of them. Asset paths depend on depth (`./src/`, `../src/`,
@@ -42,13 +45,16 @@ features that need a real HTTP origin.
   no `tailwind.config.js`.
 - `src/js/main.js` — Alpine `alpine:init` hook; registers the `intro` store and
   the `siteHeader` (menus + search), `heroIntro`, `heroIntro2`, `teamStrips`,
-  `subservices(items)` and `subserviceList(items)` components.
+  `footerServices(initial)`, `subservices(items)` and `subserviceList(items)`
+  components. The footer's contact + hours tabs are copied into every page
+  like the nav; its data lives in `footerServices`, and the page's default
+  service is the key passed in its `x-data`.
 - `src/js/search-index.js` — hand-maintained search index
   (`window.KLANMEDIC_SEARCH`), lazy-loaded when the header search icon is first
   clicked. A JS file rather than `.json` so search works from `file://`. When
   you add or rename a page, a `subservices` card or a cenik section, add or
   update its entry here. Card entries link to `…#sub-<slug>`, which
-  `subservices` (cards) and `subserviceList` (estetika accordion rows) open,
+  `subservices` (cards) and `subserviceList` (estetika and zobozdravstvo accordion rows) open,
   so keep slugs stable.
 - `artifacts/sketches/` — design references (`.excalidraw` + exported `.png`)
   for the landing page. Not deployed.

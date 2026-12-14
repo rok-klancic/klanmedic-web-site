@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zobna protetika | Klanmedic</title>
+    <meta
+      name="description"
+      content="Zobna protetika v Klanmedicu — zobne prevleke, mostički, proteze in protetika na zobnih vsadkih."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../../src/css/output.css" />
+
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-sage font-sans text-forest antialiased">
+    <header
+      class="fixed inset-x-0 top-0 z-50 border-b border-hairline"
+      x-data="siteHeader"
+      @mouseenter="clearTimeout(closeTimer)"
+      @mouseleave="if (hoverable) closeDeskSoon()"
+      @keydown.escape.window="closeDesk(); closeSearch(true)"
+      @click.outside="closeDesk()"
+    >
+      <!-- The blur lives on this layer, not on <header> itself: an
+           element with backdrop-filter is a backdrop root. The layer is
+           absolutely positioned to fill the header, so it also stretches
+           over the desktop submenu panel when that opens. -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-sage/80 backdrop-blur"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Search scrim: dims the page below the header while search is open.
+           It sits behind the header's own content (-z-10 inside the header's
+           stacking context) and closes the panel when clicked. -->
+      <div
+        class="pointer-events-none fixed inset-0 -z-10 bg-forest/20 opacity-0 transition-opacity duration-300 motion-reduce:transition-none"
+        :class="searchOpen ? 'pointer-events-auto! opacity-100!' : ''"
+        @click="closeSearch()"
+        aria-hidden="true"
+      ></div>
+
+      <nav
+        class="relative mx-auto flex max-w-site items-center justify-between gap-3 px-6 md:px-8 lg:px-10 2xl:px-16 py-5 sm:gap-6"
+      >
+        <a
+          href="../../index.html#home"
+          class="flex shrink-0 items-center gap-2 font-fraunces text-xl text-forest sm:text-[28px]"
+        >
+          <span
+            class="overflow-hidden whitespace-nowrap uppercase opacity-100 transition-all duration-[1400ms] motion-reduce:transition-none"
+            :style="{ maxWidth: $store.intro.compact ? '0px' : '12rem', opacity: $store.intro.compact ? 0 : 1 }"
+            >KLANMEDIC</span
+          >
+          <img
+            src="../../src/images/brand/logotip_klanmedic_obris.svg"
+            alt=""
+            class="block h-[0.72em] w-auto transition-transform duration-[1400ms] motion-reduce:transition-none"
+            :class="$store.intro.compact ? '-translate-x-2 scale-125' : 'scale-100'"
+          />
+        </a
+        >
+
+        <ul class="hidden items-center gap-8 lg:flex">
+          <li @mouseenter="if (hoverable) closeDesk()">
+            <a
+              href="../../index.html#home"
+              class="relative inline-block text-[15px] text-forest transition-colors hover:text-muted focus-visible:text-muted focus:outline-none after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+              >Domov</a
+            >
+          </li>
+          <li @mouseenter="if (hoverable) openDesk('services')">
+            <div class="flex items-center gap-0.5">
+              <a
+                href="../../index.html#services"
+                class="relative inline-block text-[15px] text-forest transition-colors hover:text-muted focus-visible:text-muted focus:outline-none after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+                >Storitve</a
+              >
+              <button
+                type="button"
+                class="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:text-forest"
+                @click="toggleDesk('services')"
+                :aria-expanded="desk === 'services'"
+                aria-haspopup="true"
+                aria-controls="desktop-services-menu"
+                aria-label="Podmeni storitev"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  class="transition-transform duration-200"
+                  :class="desk === 'services' ? 'rotate-180' : ''"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </li>
+          <li @mouseenter="if (hoverable) closeDesk()">
+            <a
+              href="../../narocanje.html"
+              class="relative inline-block text-[15px] text-forest transition-colors hover:text-muted focus-visible:text-muted focus:outline-none after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+              >Naročanje</a
+            >
+          </li>
+          <li @mouseenter="if (hoverable) closeDesk()">
+            <a
+              href="../../urnik.html"
+              class="relative inline-block text-[15px] text-forest transition-colors hover:text-muted focus-visible:text-muted focus:outline-none after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+              >Urnik</a
+            >
+          </li>
+          <li @mouseenter="if (hoverable) openDesk('cenik')">
+            <div class="flex items-center gap-0.5">
+              <a
+                href="../../cenik.html"
+                class="relative inline-block text-[15px] text-forest transition-colors hover:text-muted focus-visible:text-muted focus:outline-none after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-forest after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+                >Cenik</a
+              >
+              <button
+                type="button"
+                class="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:text-forest"
+                @click="toggleDesk('cenik')"
+                :aria-expanded="desk === 'cenik'"
+                aria-haspopup="true"
+                aria-controls="desktop-cenik-menu"
+                aria-label="Podmeni cenik"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  class="transition-transform duration-200"
+                  :class="desk === 'cenik' ? 'rotate-180' : ''"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a
+            href="../../narocanje.html"
+            class="inline-flex whitespace-nowrap items-center rounded-md bg-forest px-3 py-2 text-[14px] font-medium text-surface transition-colors hover:bg-muted hover:text-surface hover:ring-1 hover:ring-muted sm:px-5 sm:text-[15px]"
+            >Naročite se</a
+          >
+
+          <button
+            type="button"
+            x-ref="searchButton"
+            class="inline-flex items-center justify-center rounded-md p-2 text-forest transition-colors hover:bg-surface/60"
+            @click="toggleSearch()"
+            :aria-expanded="searchOpen"
+            aria-controls="search-panel"
+            aria-label="Iskanje"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded-md p-2 text-forest transition-colors hover:bg-surface/60 lg:hidden"
+            @click="closeSearch(); open = !open; if (!open) { servicesOpen = false; estetikaOpen = false; zoboOpen = false }"
+            :aria-expanded="open"
+            aria-controls="mobile-menu"
+            aria-label="Meni"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+      <!-- Desktop submenu panel. It sits in the header's normal flow, so the
+           header itself grows downward (the blur layer above stretches with
+           it). grid-rows 0fr -> 1fr animates the height; `invisible` keeps
+           the closed links out of the tab order. -->
+      <div
+        id="desktop-submenu"
+        x-cloak
+        class="relative hidden grid-rows-[0fr] invisible transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none lg:grid"
+        :class="desk ? 'grid-rows-[1fr] visible!' : ''"
+      >
+        <div class="overflow-hidden">
+          <div class="border-t border-hairline">
+            <div class="mx-auto max-w-site px-6 md:px-8 lg:px-10 2xl:px-16 py-8">
+              <div
+                id="desktop-services-menu"
+                x-show="shown === 'services'"
+                class="grid grid-cols-12 gap-10"
+              >
+                <div class="col-span-4">
+                  <p class="px-3 text-sm font-medium uppercase tracking-wide text-muted">Storitve</p>
+                  <ul class="mt-3 space-y-1">
+                    <li
+                      @mouseenter="if (hoverable) deskSub = 'zobozdravstvo'"
+                      class="flex items-center rounded-md transition-colors hover:bg-surface/60"
+                      :class="deskSub === 'zobozdravstvo' ? 'bg-surface/60' : ''"
+                    >
+                      <a
+                        href="../zobozdravstvo.html"
+                        @click="closeDesk()"
+                        class="block flex-1 px-3 py-2 text-[15px] text-forest"
+                        >Zobozdravstvo</a
+                      >
+                      <button
+                        type="button"
+                        class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:text-forest"
+                        @click="toggleSub('zobozdravstvo')"
+                        :aria-expanded="deskSub === 'zobozdravstvo'"
+                        aria-haspopup="true"
+                        aria-controls="desktop-zobozdravstvo-menu"
+                        aria-label="Podmeni zobozdravstva"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          class="transition-transform duration-200"
+                          :class="deskSub === 'zobozdravstvo' ? 'translate-x-0.5' : ''"
+                        >
+                          <path d="m9 6 6 6-6 6" />
+                        </svg>
+                      </button>
+                    </li>
+                    <li @mouseenter="if (hoverable) deskSub = null"><a href="../interna-medicina.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Gastroenterologija</a></li>
+                    <li
+                      @mouseenter="if (hoverable) deskSub = 'estetika'"
+                      class="flex items-center rounded-md transition-colors hover:bg-surface/60"
+                      :class="deskSub === 'estetika' ? 'bg-surface/60' : ''"
+                    >
+                      <a
+                        href="../estetika.html"
+                        @click="closeDesk()"
+                        class="block flex-1 px-3 py-2 text-[15px] text-forest"
+                        >Estetika</a
+                      >
+                      <button
+                        type="button"
+                        class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:text-forest"
+                        @click="toggleSub('estetika')"
+                        :aria-expanded="deskSub === 'estetika'"
+                        aria-haspopup="true"
+                        aria-controls="desktop-estetika-menu"
+                        aria-label="Podmeni estetike"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          class="transition-transform duration-200"
+                          :class="deskSub === 'estetika' ? 'translate-x-0.5' : ''"
+                        >
+                          <path d="m9 6 6 6-6 6" />
+                        </svg>
+                      </button>
+                    </li>
+                    <li @mouseenter="if (hoverable) deskSub = null"><a href="../../index.html#services" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Vse storitve →</a></li>
+                  </ul>
+                </div>
+                <!-- pt-8 = caption line + mt-3, so the subpages start level with Zobozdravstvo -->
+                <div class="col-span-8 pt-8">
+                  <div
+                    id="desktop-zobozdravstvo-menu"
+                    x-show="deskSub === 'zobozdravstvo'"
+                    x-transition.opacity.duration.150ms
+                    class="border-l border-hairline pl-6"
+                  >
+                    <ul class="grid grid-cols-2 gap-x-10 gap-y-1">
+                      <li><a href="./estetsko-zobozdravstvo.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Estetsko zobozdravstvo</a></li>
+                      <li><a href="./implantologija.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Implantologija</a></li>
+                      <li><a href="./ortodontija.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Ortodontija</a></li>
+                      <li><a href="./endodontija.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Endodontija</a></li>
+                      <li><a href="./zobna-protetika.html" aria-current="page" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60 font-semibold">Zobna protetika</a></li>
+                      <li><a href="./preventivno-zobozdravstvo.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Preventivno zobozdravstvo</a></li>
+                      <li><a href="./prf-centrifuga.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">BIO PRF centrifuga</a></li>
+                    </ul>
+                  </div>
+                  <div
+                    id="desktop-estetika-menu"
+                    x-show="deskSub === 'estetika'"
+                    x-transition.opacity.duration.150ms
+                    class="border-l border-hairline pl-6"
+                  >
+                    <ul class="grid grid-cols-2 gap-x-10 gap-y-1">
+                      <li><a href="../estetika/oblikovanje-telesa.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Oblikovanje telesa</a></li>
+                      <li><a href="../estetika/ambulanta-debelost.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Zdravljenje debelosti</a></li>
+                      <li><a href="../estetika/nega-koze.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Nega in pomlajevanje kože</a></li>
+                      <li><a href="../estetika/lasje.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Stimulacija rasti las</a></li>
+                      <li><a href="../estetika/laserske-terapije.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Laserske terapije</a></li>
+                      <li><a href="../estetika/magnetne-terapije.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Magnetne terapije</a></li>
+                      <li><a href="../estetika/hiperbaricna-terapija.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Hiperbarične kisikove terapije</a></li>
+                      <li><a href="../estetika/fotobiomodulacija.html" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Fotobiomodulacija (PBM)</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="desktop-cenik-menu"
+                x-show="shown === 'cenik'"
+                class="grid grid-cols-12 gap-10"
+              >
+                <div class="col-span-12">
+                  <p class="px-3 text-sm font-medium uppercase tracking-wide text-muted">Cenik</p>
+                  <ul class="mt-3 grid grid-cols-3 gap-x-10 gap-y-1">
+                    <li><a href="../../cenik.html#oblikovanje-telesa" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Oblikovanje telesa</a></li>
+              <li><a href="../../cenik.html#vodena-vadba" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Vodena vadba</a></li>
+              <li><a href="../../cenik.html#dobro-pocutje" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Dobro počutje</a></li>
+              <li><a href="../../cenik.html#nega-obraza" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Nega obraza</a></li>
+              <li><a href="../../cenik.html#magnetne-terapije" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Magnetne terapije</a></li>
+              <li><a href="../../cenik.html#laserske-terapije" @click="closeDesk()" class="block rounded-md px-3 py-2 text-[15px] text-forest transition-colors hover:bg-surface/60">Laserske terapije</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Search drop panel: grows out of the header like the desktop
+           mega-menu (grid-rows 0fr -> 1fr; `inert` keeps the closed
+           panel out of the tab order). Results come from
+           src/js/search-index.js, loaded on first open; the logic is in the
+           siteHeader component in src/js/main.js. -->
+      <div
+        id="search-panel"
+        inert
+        x-effect="$el.inert = !searchOpen"
+        class="relative grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+        :class="searchOpen ? 'grid-rows-[1fr]' : ''"
+      >
+        <div class="overflow-hidden">
+          <div class="border-t border-hairline">
+            <div class="mx-auto max-w-site px-6 md:px-8 lg:px-10 2xl:px-16 py-5 sm:py-6">
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="relative flex-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    x-ref="searchInput"
+                    x-model="query"
+                    type="text"
+                    role="combobox"
+                    aria-label="Iščite po storitvah"
+                    aria-autocomplete="list"
+                    aria-controls="search-results"
+                    :aria-expanded="results.length > 0"
+                    :aria-activedescendant="results.length ? 'search-option-' + active : false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    placeholder="Iščite po storitvah …"
+                    class="w-full rounded-md border border-hairline bg-surface py-3 pl-11 pr-4 text-[16px] text-forest placeholder:text-muted focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest sm:text-[17px]"
+                    @keydown.down.prevent="moveActive(1)"
+                    @keydown.up.prevent="moveActive(-1)"
+                    @keydown.enter.prevent="goActive()"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="inline-flex shrink-0 items-center justify-center rounded-md p-2 text-forest transition-colors hover:bg-surface/60"
+                  @click="closeSearch(true)"
+                  aria-label="Zapri iskanje"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <ul
+                id="search-results"
+                role="listbox"
+                aria-label="Rezultati iskanja"
+                x-show="results.length > 0"
+                x-cloak
+                class="mt-3 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain"
+              >
+                <template x-for="(result, i) in results" :key="result.url">
+                  <li role="presentation" class="border-b border-hairline last:border-0">
+                    <a
+                      :id="'search-option-' + i"
+                      role="option"
+                      :href="siteRoot + result.url"
+                      :aria-selected="i === active"
+                      @click="go($event, result)"
+                      @mousemove="active = i"
+                      class="block rounded-md px-3 py-3 transition-colors"
+                      :class="i === active ? 'bg-surface/60' : ''"
+                    >
+                      <span
+                        class="block text-[15px] font-medium text-forest sm:text-[17px]"
+                        x-text="result.title"
+                      ></span>
+                      <span
+                        class="mt-0.5 block truncate text-sm text-muted"
+                        x-text="result.section + ' · ' + result.desc"
+                      ></span>
+                    </a>
+                  </li>
+                </template>
+              </ul>
+
+              <div role="status" aria-live="polite">
+                <p
+                  x-show="indexReady && query.trim() !== '' && results.length === 0"
+                  x-cloak
+                  class="mt-4 text-[15px] text-muted sm:text-[17px]"
+                >
+                  Ni zadetkov. Poskusite z drugo besedo ali nas pokličite.
+                </p>
+                <p
+                  x-show="searchFailed"
+                  x-cloak
+                  class="mt-4 text-[15px] text-muted sm:text-[17px]"
+                >
+                  Iskanje trenutno ni na voljo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul
+        id="mobile-menu"
+        class="relative max-h-[calc(100dvh-5.5rem)] space-y-1 overflow-y-auto overscroll-contain border-t border-hairline bg-sage/95 px-6 pb-6 pt-4 backdrop-blur lg:hidden"
+        x-show="open"
+        x-transition.opacity
+        @click="open = false"
+        x-cloak
+      >
+        <li>
+          <a
+            href="../../index.html#home"
+            class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+            >Domov</a
+          >
+        </li>
+        <li>
+          <button
+            type="button"
+            class="group flex w-full items-center justify-between rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+            @click.stop="servicesOpen = !servicesOpen"
+            :aria-expanded="servicesOpen"
+            aria-controls="mobile-services-menu"
+          >
+            Storitve
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="transition-transform duration-200"
+              :class="servicesOpen ? 'rotate-180' : ''"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <ul
+            id="mobile-services-menu"
+            x-show="servicesOpen"
+            x-cloak
+            class="ml-3 mt-1 space-y-1 border-l border-hairline pl-2"
+          >
+            <li>
+              <a
+                href="../../index.html#services"
+                class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                >Vse storitve</a
+              >
+            </li>
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                @click.stop="zoboOpen = !zoboOpen"
+                :aria-expanded="zoboOpen"
+                aria-controls="mobile-zobozdravstvo-menu"
+              >
+                Zobozdravstvo
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  class="transition-transform duration-200"
+                  :class="zoboOpen ? 'rotate-180' : ''"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <ul
+                id="mobile-zobozdravstvo-menu"
+                x-show="zoboOpen"
+                x-cloak
+                class="ml-6 mt-1 space-y-1 border-l border-hairline pl-2"
+              >
+                <li>
+                  <a
+                    href="./estetsko-zobozdravstvo.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Estetsko zobozdravstvo</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./implantologija.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Implantologija</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./ortodontija.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Ortodontija</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./endodontija.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Endodontija</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./zobna-protetika.html"
+                    aria-current="page"
+                    class="block rounded-md px-3 py-2.5 font-semibold text-forest hover:bg-surface/60"
+                    >Zobna protetika</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./preventivno-zobozdravstvo.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Preventivno zobozdravstvo</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="./prf-centrifuga.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >BIO PRF centrifuga</a
+                  >
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a
+                href="../interna-medicina.html"
+                class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                >Gastroenterologija</a
+              >
+            </li>
+
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                @click.stop="estetikaOpen = !estetikaOpen"
+                :aria-expanded="estetikaOpen"
+                aria-controls="mobile-estetika-menu"
+              >
+                Estetika
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  class="transition-transform duration-200"
+                  :class="estetikaOpen ? 'rotate-180' : ''"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <ul
+                id="mobile-estetika-menu"
+                x-show="estetikaOpen"
+                x-cloak
+                class="ml-6 mt-1 space-y-1 border-l border-hairline pl-2"
+              >
+                <li>
+                  <a
+                    href="../estetika/oblikovanje-telesa.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Oblikovanje telesa</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/ambulanta-debelost.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Zdravljenje debelosti</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/nega-koze.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Nega in pomlajevanje kože</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/lasje.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Stimulacija rasti las</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/laserske-terapije.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Laserske terapije</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/magnetne-terapije.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Magnetne terapije</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/hiperbaricna-terapija.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Hiperbarične kisikove terapije</a
+                  >
+                </li>
+
+                <li>
+                  <a
+                    href="../estetika/fotobiomodulacija.html"
+                    class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+                    >Fotobiomodulacija (PBM)</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a
+            href="../../narocanje.html"
+            class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+            >Naročanje</a
+          >
+        </li>
+        <li>
+          <a
+            href="../../urnik.html"
+            class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+            >Urnik</a
+          >
+        </li>
+        <li>
+          <a
+            href="../../cenik.html"
+            class="block rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
+            >Cenik</a
+          >
+        </li>
+      </ul>
+    </header>
+
+    <main class="overflow-x-clip">
+      <!-- Hero -->
+      <section class="relative isolate overflow-hidden bg-sage">
+        <div class="relative h-[62svh] min-h-[440px] max-h-[760px] md:h-[70svh]">
+          <img
+            src="../../src/images/services/zobozdravstvo/zobna_hero.jpg"
+            alt=""
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+          <div class="absolute inset-0 bg-sage/80" aria-hidden="true"></div>
+          <div
+            class="relative mx-auto flex h-full max-w-site items-center justify-center px-6 md:px-8 lg:px-10 2xl:px-16"
+          >
+            <div class="max-w-[60ch] text-center">
+              <h1
+                class="font-fraunces text-4xl leading-tight text-forest signature-rule signature-rule--center sm:text-5xl md:text-6xl"
+              >
+                Zobna protetika
+              </h1>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Breadcrumb + back link (phones show only the back link) -->
+      <div
+        class="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 md:px-8 lg:px-10 2xl:px-16 pt-8"
+      >
+        <nav aria-label="Pot po strani" class="hidden text-[15px] text-muted md:block">
+          <a href="../../index.html" class="transition-colors hover:text-forest">Domov</a>
+          <span aria-hidden="true"> / </span>
+          <a href="../../index.html#services" class="transition-colors hover:text-forest"
+            >Storitve</a
+          >
+          <span aria-hidden="true"> / </span>
+          <a href="../zobozdravstvo.html" class="transition-colors hover:text-forest">Zobozdravstvo</a>
+          <span aria-hidden="true"> / </span>
+          <span class="text-forest" aria-current="page">Zobna protetika</span>
+        </nav>
+        <a
+          href="../zobozdravstvo.html"
+          class="inline-flex items-center gap-2 text-[15px] font-medium text-muted transition-colors hover:text-forest"
+        >
+          <span aria-hidden="true">&larr;</span> Nazaj na Zobozdravstvo
+        </a>
+      </div>
+
+      <!-- Intro -->
+      <div class="mx-auto max-w-site px-6 md:px-8 lg:px-10 2xl:px-16 pt-10 md:pt-12">
+        <div class="mx-auto max-w-[72ch]">
+          <p class="text-[15px] leading-relaxed text-forest sm:text-[17px]">
+            Vsak pacient ima svoje potrebe in želje. Zato pred začetkom zdravljenja skrbno ocenimo stanje zob in ustne votline ter skupaj z vami poiščemo najprimernejšo rešitev.
+          </p>
+
+          <p class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+            Skrbno načrtovana protetična oskrba vam lahko pomaga povrniti:
+          </p>
+
+          <ul class="mt-4 space-y-3">
+            <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+              <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+              <span>naraven in skladen videz nasmeha</span>
+            </li>
+            <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+              <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+              <span>učinkovitejše žvečenje in govor</span>
+            </li>
+            <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+              <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+              <span>ustrezno obliko in funkcijo zob</span>
+            </li>
+            <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+              <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+              <span>več udobja pri vsakodnevnih opravilih</span>
+            </li>
+            <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+              <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+              <span>samozavest pri nasmehu</span>
+            </li>
+          </ul>
+
+          <p class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+            Manjkajoči ali poškodovani zobje ne pomenijo, da se morate odpovedati lepemu in funkcionalnemu nasmehu. S sodobnimi zobnoprotetičnimi rešitvami lahko skupaj poiščemo možnost, ki najbolj ustreza vašim potrebam.
+          </p>
+
+          <p class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+            Pri načrtovanju zobnoprotetične oskrbe združujemo strokovno znanje, natančnost in občutek za estetiko. Pozorni smo na podrobnosti, saj želimo, da so novi zobje čim bolj usklajeni z vašim naravnim nasmehom.
+          </p>
+        </div>
+      </div>
+
+      <!-- Subservices -->
+      <section
+        id="storitve"
+        class="mx-auto max-w-site px-6 md:px-8 lg:px-10 2xl:px-16 pb-20 pt-8 md:pb-24 md:pt-10"
+      >
+        <h2 class="font-fraunces text-3xl leading-tight text-forest sm:text-4xl">
+          Terapije in posegi
+        </h2>
+
+        <div
+          x-data='subserviceList([{"slug":"zobne-prevleke","img":"../../src/images/services/zobozdravstvo/zobo.jpg","title":"Zobne prevleke","short":"Obnova močno poškodovanih, oslabljenih ali estetsko spremenjenih zob.","long":["Zobne prevleke so namenjene obnovi močno poškodovanih, oslabljenih ali estetsko spremenjenih zob. Z njimi zobu povrnemo njegovo naravno obliko, velikost, barvo in funkcijo ter ga hkrati zaščitimo.","Sodobni keramični materiali omogočajo izjemno naraven videz, zato se prevleke lepo zlijejo z vašimi preostalimi zobmi."],"bullets":[],"meta":""},{"slug":"zobni-mosticki","img":"../../src/images/services/zobozdravstvo/zobo.jpg","title":"Zobni mostički","short":"Nadomestitev enega ali več manjkajočih zob.","long":["Zobni mostički so rešitev za nadomeščanje enega ali več manjkajočih zob. Pritrdijo se na ustrezne nosilne zobe in zapolnijo vrzel v zobnem loku.","Z njimi ponovno vzpostavimo usklajen videz nasmeha, izboljšamo žvečno funkcijo in pripomoremo k pravilni razporeditvi zobnih sil."],"bullets":[],"meta":""},{"slug":"zobne-proteze","img":"../../src/images/services/zobozdravstvo/zobo.jpg","title":"Zobne proteze","short":"Nadomestitev večjega števila ali vseh zob v čeljusti.","long":["Zobne proteze omogočajo nadomeščanje večjega števila manjkajočih zob ali vseh zob v čeljusti. Izdelane so individualno, z upoštevanjem anatomskih značilnosti ustne votline in potreb posameznika.","Sodobne rešitve omogočajo izboljšano udobje, funkcionalnost in estetski videz ter vam pomagajo ponovno samozavestno govoriti, jesti in se smejati."],"bullets":[],"meta":""},{"slug":"protetika-na-zobnih-vsadkih","img":"../../src/images/services/zobozdravstvo/zobo.jpg","title":"Protetika na zobnih vsadkih","short":"Stabilna osnova za prevleke, mostičke ali proteze.","long":["Zobni vsadki omogočajo stabilno osnovo za različne zobnoprotetične nadomestke, kot so posamezne prevleke, mostički ali zobne proteze.","Gre za sodobno rešitev pri nadomeščanju manjkajočih zob, ki lahko ob ustreznih pogojih zagotavlja dobro stabilnost, funkcionalnost in naraven videz."],"bullets":[],"meta":""}])'
+          class="mt-10 md:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16"
+        >
+        <ul class="divide-y divide-hairline border-y border-hairline lg:col-span-6">
+          <template x-for="item in items" :key="item.slug">
+            <li :id="'sub-' + item.slug" class="sub-row" :class="isOpen(item.slug) ? 'is-open' : ''">
+              <h3>
+                <button
+                  type="button"
+                  class="sub-row-head grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-4 focus-visible:ring-offset-sage md:py-7"
+                  @click="toggle(item.slug)"
+                  :aria-expanded="isOpen(item.slug)"
+                  :aria-controls="'sub-panel-' + item.slug"
+                >
+                  <span
+                    class="sub-row-title col-start-1 font-fraunces text-xl leading-tight text-forest sm:text-2xl"
+                    x-text="item.title"
+                  ></span>
+                  <span
+                    class="col-start-2 justify-self-end text-forest"
+                    aria-hidden="true"
+                  ><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" class="sub-row-icon"><path d="M5 12h14" /><path class="bar-v" d="M12 5v14" /></svg></span>
+                </button>
+              </h3>
+              <div
+                :id="'sub-panel-' + item.slug"
+                class="sub-row-panel"
+                role="region"
+                :aria-label="item.title"
+                x-effect="$el.inert = !isOpen(item.slug)"
+              >
+                <div class="sub-row-inner">
+                  <div class="pb-8">
+                    <div class="max-w-[65ch]">
+                      <template x-for="(para, n) in [].concat(item.long || [])" :key="n">
+                        <p
+                          class="text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                          :class="n ? 'mt-4' : ''"
+                          x-text="para"
+                        ></p>
+                      </template>
+                      <ul x-show="item.bullets.length" class="mt-5 space-y-3">
+                        <template x-for="bullet in item.bullets" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
+                      <p
+                        x-show="item.appendix && item.appendix.long"
+                        class="mt-6 text-[15px] leading-relaxed text-forest sm:text-[17px]"
+                        x-text="item.appendix ? item.appendix.long : ''"
+                      ></p>
+                      <ul x-show="(item.appendix ? item.appendix.bullets : []).length" class="mt-3 space-y-3">
+                        <template x-for="bullet in (item.appendix ? item.appendix.bullets : [])" :key="bullet">
+                          <li class="flex items-start gap-3 text-[15px] leading-relaxed text-forest sm:text-[17px]">
+                            <span class="mt-[0.6em] block h-px w-4 shrink-0 bg-forest" aria-hidden="true"></span>
+                            <span x-text="bullet"></span>
+                          </li>
+                        </template>
+                      </ul>
+                      <p x-show="item.meta" class="mt-6 text-sm text-muted" x-text="item.meta"></p>
+                    </div>
+                    <img
+                      x-show="item.img"
+                      :src="item.img"
+                      :style="{ objectPosition: item.focus || 'center' }"
+                      alt=""
+                      loading="lazy"
+                      class="mx-auto mt-6 aspect-[4/3] w-4/5 sm:w-[min(80%,26rem)] rounded-2xl border border-hairline/25 object-cover lg:hidden"
+                    />
+                  </div>
+                </div>
+              </div>
+            </li>
+          </template>
+        </ul>
+        <div
+          class="@container hidden lg:col-span-6 lg:block"
+          aria-hidden="true"
+        >
+          <div class="sub-figure-frame aspect-[4/3] overflow-hidden rounded-2xl border border-hairline/25">
+            <template x-for="item in items.filter((i) => i.img)" :key="item.slug">
+              <img
+                :src="item.img"
+                :style="{ objectPosition: item.focus || 'center' }"
+                alt=""
+                loading="lazy"
+                class="sub-figure absolute inset-0 h-full w-full object-cover"
+                :class="shown === item.slug ? 'is-shown' : ''"
+              />
+            </template>
+          </div>
+        </div>
+        </div>
+
+
+        <div class="mt-12 border-t border-hairline pt-6 md:mt-16">
+          <a
+            href="../zobozdravstvo.html"
+            class="inline-flex items-center gap-2 text-[15px] font-medium text-muted transition-colors hover:text-forest"
+          >
+            <span aria-hidden="true">&larr;</span> Nazaj na Zobozdravstvo
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-hairline bg-footer">
+      <div class="mx-auto max-w-site px-6 md:px-8 lg:px-10 2xl:px-16 py-12 md:py-16">
+        <div class="grid grid-cols-2 gap-10 lg:grid-cols-4 lg:gap-8">
+          <div class="col-span-2 sm:col-span-1">
+            <a
+              href="../../index.html#home"
+              class="flex items-center gap-2 font-fraunces text-xl text-forest"
+            >
+              <span class="uppercase">Klanmedic</span>
+              <img
+                src="../../src/images/brand/logotip_klanmedic_obris.svg"
+                alt=""
+                class="block h-[0.72em] w-auto"
+              />
+            </a>
+            <p class="mt-4 text-[15px] leading-relaxed text-muted">
+              Medicinski center v Šempetru pri Gorici. Estetska medicina,
+              zobozdravstvo in gastroenterologija.
+            </p>
+            <p class="mt-2 text-[15px] leading-relaxed text-muted">
+              Šempeter pri Gorici, Slovenija
+            </p>
+          </div>
+
+          <div>
+            <p class="text-sm font-medium uppercase tracking-wide text-muted">
+              Navigacija
+            </p>
+            <ul class="mt-4 space-y-2.5 text-[15px]">
+              <li><a href="../../index.html#home" class="text-forest transition-colors hover:text-muted">Domov</a></li>
+              <li><a href="../../index.html#services" class="text-forest transition-colors hover:text-muted">Storitve</a></li>
+              <li><a href="../../narocanje.html" class="text-forest transition-colors hover:text-muted">Naročanje</a></li>
+              <li><a href="../../urnik.html" class="text-forest transition-colors hover:text-muted">Urnik</a></li>
+              <li><a href="../../cenik.html" class="text-forest transition-colors hover:text-muted">Cenik</a></li>
+            </ul>
+          </div>
+
+          <div class="col-span-2 max-w-[46rem]" x-data="footerServices('zobna')">
+            <!-- Underlined text tabs at every width: short labels on phones
+                 so all three fit one row, full names from sm. -->
+            <div
+              class="mb-6 flex gap-6 border-b border-hairline sm:gap-7"
+              role="tablist"
+              aria-label="Izberite ambulanto"
+            >
+              <template x-for="s in services" :key="s.key">
+                <button
+                  type="button"
+                  role="tab"
+                  class="-mb-px border-b-2 pb-3 text-[15px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 focus-visible:ring-offset-footer"
+                  :class="active === s.key
+                    ? 'border-forest text-forest'
+                    : 'border-transparent text-muted hover:text-forest'"
+                  :id="'footer-tab-' + s.key"
+                  :data-key="s.key"
+                  :aria-label="s.label"
+                  :aria-selected="active === s.key"
+                  :aria-controls="'footer-panel-' + s.key"
+                  :tabindex="active === s.key ? 0 : -1"
+                  @click="select(s.key)"
+                  @keydown="onKey($event)"
+                ><span class="sm:hidden" x-text="s.short"></span
+                ><span class="hidden sm:inline" x-text="s.label"></span></button>
+              </template>
+            </div>
+
+            <!-- All panels share one grid cell, so the block always keeps the
+                 height of the tallest one and the footer never jumps. -->
+            <div class="grid">
+              <template x-for="s in services" :key="s.key">
+                <div
+                  class="col-start-1 row-start-1 grid content-start gap-8 sm:grid-cols-2 sm:gap-10 motion-safe:transition-opacity motion-safe:duration-200"
+                  role="tabpanel"
+                  :id="'footer-panel-' + s.key"
+                  :aria-labelledby="'footer-tab-' + s.key"
+                  :class="active === s.key ? 'opacity-100' : 'invisible opacity-0'"
+                  :inert="active !== s.key"
+                  :aria-hidden="active !== s.key"
+                >
+                  <div>
+                    <p class="text-sm font-medium uppercase tracking-wide text-muted">
+                      Kontakt
+                    </p>
+                    <ul class="mt-4 space-y-2.5 text-[15px]">
+                      <template x-for="c in s.contacts" :key="c.href">
+                        <li>
+                          <span class="block text-sm text-muted" x-show="c.label" x-text="c.label"></span>
+                          <a
+                            :href="c.href"
+                            class="text-forest transition-colors hover:text-muted"
+                            ><span class="whitespace-nowrap" x-text="c.text"></span
+                          ></a>
+                        </li>
+                      </template>
+                    </ul>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium uppercase tracking-wide text-muted">
+                      Delovni čas
+                    </p>
+                    <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-[15px]">
+                      <template x-for="h in s.hours" :key="h.days">
+                        <div class="col-span-2 grid grid-cols-subgrid">
+                          <dt :class="h.time ? 'text-muted' : 'col-span-2 text-forest'" x-text="h.days"></dt>
+                          <dd :class="h.closed ? 'text-muted' : 'text-forest'" x-show="h.time" x-text="h.time"></dd>
+                        </div>
+                      </template>
+                    </dl>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-12 border-t border-hairline pt-6 text-sm text-muted">
+          © <span x-data x-text="new Date().getFullYear()"></span> Klanmedic.
+          Vse pravice pridržane.
+        </div>
+      </div>
+    </footer>
+
+    <script src="../../src/js/main.js"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+  </body>
+</html>

@@ -17,12 +17,15 @@
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
-//   - service subpages (storitve/*.html and storitve/estetika/*.html):
-//     full-bleed hero image, cards reveal on scroll, card expands into a
-//     full-width inline panel top-aligned with the viewport, other cards
-//     stay clickable, close button returns to the grid
-//   - Estetika hub (storitve/estetika.html): 8 plain link-cards, each one
-//     leading to a detail page with expandable cards
+//   - service subpages (storitve/*.html, storitve/estetika/*.html and
+//     storitve/zobozdravstvo/*.html): full-bleed hero image, cards reveal on
+//     scroll, card expands into a full-width inline panel top-aligned with
+//     the viewport, other cards stay clickable, close button returns to the
+//     grid (gastroenterology); accordion rows or plain intro text on the
+//     estetika and zobozdravstvo detail pages
+//   - Estetika and Zobozdravstvo hubs (storitve/estetika.html,
+//     storitve/zobozdravstvo.html): plain link-cards, each one leading to a
+//     detail page
 //   - info pages (narocanje.html, urnik.html, cenik.html): light smoke —
 //     full-bleed hero image, no overflow, fonts load
 //   - header search: icon visible at every width; the drop panel opens and
@@ -65,7 +68,6 @@ const EXPECTED_DEAD_ANCHORS = [].sort();
 // Service detail pages. Expandable pages declare card counts; pages with a
 // hero lead can also provide its expected copy. Intro-only pages have no cards.
 const SUBPAGES = [
-  { path: "storitve/zobozdravstvo.html", cards: 7 },
   {
     path: "storitve/interna-medicina.html",
     cards: 6,
@@ -112,10 +114,51 @@ const SUBPAGES = [
       "Terapijo priporočamo za lajšanje sklepno-mišičnih bolečin, celjenje ran, sindrom pekočih ust, nevralgije, izpadanje las in vnetja ustne sluznice pri onkološkem zdravljenju.",
     ].join(" "),
   },
+  // Zobozdravstvo detail pages. `intro` may be one string (one paragraph) or
+  // an array (one entry per paragraph).
+  { path: "storitve/zobozdravstvo/estetsko-zobozdravstvo.html", cards: 3 },
+  {
+    path: "storitve/zobozdravstvo/implantologija.html",
+    cards: 0,
+    intro: "Z vsadki nadomeščamo posamezne ali več manjkajočih zob. Z njimi oskrbimo tudi v celoti brezzobe čeljusti. V primerih, ko imamo na voljo malo kosti, izvajamo tudi dvig sinusnega dna. Uporabljamo sistem Advan. Po vsaditvi na implantatih izdelamo ustrezne fiksne ali snemne protetične nadomestke.",
+  },
+  {
+    path: "storitve/zobozdravstvo/ortodontija.html",
+    cards: 0,
+    intro: "Uporabljamo sistem Invisalign. Če želite popoln nasmeh, je Invisalign prava izbira za premik zob v idealen položaj. Invisalign opornice so udobne, snemljive, skoraj nevidne in ne vplivajo na vaše vsakodnevno življenje. Vzdrževanje ustne higiene z zobno ščetko in nitko poteka normalno. Pred jedjo pa jih enostavno odstranite. Pred začetkom zdravljenja naredimo 3D posnetek vaših zob in plan terapij.",
+  },
+  {
+    path: "storitve/zobozdravstvo/endodontija.html",
+    cards: 0,
+    intro: "Zdravljenje koreninskih kanalov izvajamo z dentalnim mikroskopom Zeiss. Koreninske kanale širimo strojno. Endodontsko zdravljenje dopolnimo s Fotonino tehnologijo ustvarjanja pulzov (SSP in SWEEPS®), ki uspešno odpravlja glavne pomanjkljivosti klasičnih kemično-mehanskih postopkov zdravljenja: nezmožnost popolnega čiščenja in razkuževanja anatomsko zapletenih koreninskih kanalov.",
+  },
+  { path: "storitve/zobozdravstvo/zobna-protetika.html", cards: 4 },
+  {
+    path: "storitve/zobozdravstvo/preventivno-zobozdravstvo.html",
+    cards: 0,
+    intro: [
+      "Veliko skrb posvečamo preventivi: čiščenje trdih in mehkih zobnih oblog z individualnim svetovanjem.",
+      "Posebno pozornost posvečamo odkrivanju in zdravljenju parodontalne bolezni. Poleg klasičnih metod zdravljenja se poslužujemo tudi dopolnilne terapije parodontalne bolezni z laserjem Fotona.",
+    ],
+  },
+  {
+    path: "storitve/zobozdravstvo/prf-centrifuga.html",
+    cards: 0,
+    intro: [
+      "S horizontalno centrifugo in centrifugo s fiksnim kotom izdelujemo PRF (Platelet-Rich Fibrin, bogat s trombociti). PRF velja za koncentrat trombocitov druge generacije, za katerega je značilno daljše sproščanje rastnih faktorjev. Postopki centrifugiranja so krajši in ne zahtevajo uporabe kemičnih dodatkov, kot so antikoagulanti. PRF je konsistenten z načeli tkivnega inženirstva, saj ne predstavlja zgolj kopičenja celic in rastnih faktorjev, temveč vsebuje tudi ogrodje (fibrinsko matrico), ki služi kot podporna struktura za regeneracijo tkiva. PRF vsebuje tudi levkocite (bele krvničke), ki imajo pomembno vlogo pri obrambi pred patogeni in vključevanju biomaterialov v tkivo.",
+      "Indikacije:",
+    ],
+  },
 ];
-// The Estetika hub is a link-card page: no expandable cards, each card
-// navigates to a deeper page.
-const HUB = { path: "storitve/estetika.html" };
+// Nested detail pages (accordion / plain text) live in these folders.
+const NESTED_PREFIXES = ["storitve/estetika/", "storitve/zobozdravstvo/"];
+const isNested = (path) => NESTED_PREFIXES.some((prefix) => path.startsWith(prefix));
+// The hubs are link-card pages: no expandable cards, each card navigates to a
+// deeper page.
+const HUBS = [
+  { path: "storitve/estetika.html", cards: 8, folder: "/estetika/" },
+  { path: "storitve/zobozdravstvo.html", cards: 7, folder: "/zobozdravstvo/" },
+];
 const SUBPAGE_WIDTHS = [375, 1440, 1920, 3440];
 
 // Active-page markers in the header: aria-current="page" on the current
@@ -377,13 +420,25 @@ async function runWidth(browser, width, port) {
         rec.problems.push(`header did not extend for ${menu}`);
       await page.screenshot({ path: resolve(SHOTS, `${width}-${shot}.png`) });
       if (menu === "#desktop-services-menu") {
-        // Estetika starts collapsed and expands on hover of its row
+        // Zobozdravstvo and Estetika start collapsed and expand on hover of
+        // their row; only one of the two is open at a time
         if (await page.locator("#desktop-estetika-menu").isVisible())
           rec.problems.push("Estetika subpages should start collapsed");
+        if (await page.locator("#desktop-zobozdravstvo-menu").isVisible())
+          rec.problems.push("Zobozdravstvo subpages should start collapsed");
+        await page.hover("#desktop-services-menu button[aria-label='Podmeni zobozdravstva']");
+        await page.waitForTimeout(400);
+        if (!(await page.locator("#desktop-zobozdravstvo-menu").isVisible()))
+          rec.problems.push("Zobozdravstvo subpages did not open on hover");
+        if ((await page.locator("#desktop-zobozdravstvo-menu a").count()) !== 7)
+          rec.problems.push("expected 7 Zobozdravstvo subpage links");
+        await page.screenshot({ path: resolve(SHOTS, `${width}-submenu-zobozdravstvo.png`) });
         await page.hover("#desktop-services-menu button[aria-label='Podmeni estetike']");
         await page.waitForTimeout(400);
         if (!(await page.locator("#desktop-estetika-menu").isVisible()))
           rec.problems.push("Estetika subpages did not open on hover");
+        if (await page.locator("#desktop-zobozdravstvo-menu").isVisible())
+          rec.problems.push("Zobozdravstvo subpages stayed open next to Estetika");
         await page.screenshot({ path: resolve(SHOTS, `${width}-submenu-estetika.png`) });
       }
       await page.mouse.move(10, 700);
@@ -620,7 +675,7 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
 
   // active-page markers
   const markers = await page.evaluate(JS.currentMarkers);
-  const expectedMarkers = path.startsWith("storitve/estetika/")
+  const expectedMarkers = isNested(path)
     ? EXPECTED_CURRENT_MARKERS.nestedSubpage
     : EXPECTED_CURRENT_MARKERS.subpage;
   if (markers !== expectedMarkers)
@@ -656,28 +711,32 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
     rec.problems.push(`fonts not loaded: ${JSON.stringify(fonts)}`);
 
   // card grid renders the expected number of cards
-  // (estetika detail pages use the accordion list: .sub-row rows)
-  const accordion = path.startsWith("storitve/estetika/");
+  // (estetika and zobozdravstvo detail pages use the accordion list: .sub-row rows)
+  const accordion = isNested(path);
   const cards = await page.locator(accordion ? ".sub-row" : "[data-card]").count();
   if (cards !== cardCount)
     rec.problems.push(`expected ${cardCount} subservice ${accordion ? "rows" : "cards"}, got ${cards}`);
 
-  // Estetika detail pages link back to the hub at the top and the bottom
-  if (path.startsWith("storitve/estetika/")) {
+  // Nested detail pages link back to their hub at the top and the bottom
+  if (isNested(path)) {
+    const hubName = path.startsWith("storitve/zobozdravstvo/") ? "Zobozdravstvo" : "Estetiko";
+    const hubFile = path.startsWith("storitve/zobozdravstvo/") ? "zobozdravstvo.html" : "estetika.html";
     const backLinks = await page
-      .locator('a[href="../estetika.html"]:visible', { hasText: "Nazaj na Estetiko" })
+      .locator(`a[href="../${hubFile}"]:visible`, { hasText: `Nazaj na ${hubName}` })
       .count();
     if (backLinks !== 2)
-      rec.problems.push(`expected 2 "Nazaj na Estetiko" links (top + bottom), got ${backLinks}`);
+      rec.problems.push(`expected 2 "Nazaj na ${hubName}" links (top + bottom), got ${backLinks}`);
   }
 
   if (intro !== null) {
+    const expectedParagraphs = Array.isArray(intro) ? intro : [intro];
     const paragraph = page.locator("#storitve > div > p");
     const paragraphCount = await paragraph.count();
-    if (paragraphCount !== 1)
-      rec.problems.push(`expected one intro paragraph, got ${paragraphCount}`);
-    const actualIntro = (await paragraph.textContent())?.replace(/\s+/g, " ").trim() ?? "";
-    if (actualIntro !== intro) rec.problems.push("intro paragraph does not match expected copy");
+    if (paragraphCount !== expectedParagraphs.length)
+      rec.problems.push(`expected ${expectedParagraphs.length} intro paragraph(s), got ${paragraphCount}`);
+    const actualParagraphs = (await paragraph.allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+    if (actualParagraphs.join("\n") !== expectedParagraphs.join("\n"))
+      rec.problems.push("intro paragraph does not match expected copy");
     const gridCount = await page.locator(".sub-grid").count();
     if (gridCount !== 0) rec.problems.push(`expected no card grid, got ${gridCount}`);
 
@@ -1042,7 +1101,7 @@ async function runSubpage(browser, width, port, path, cardCount, intro = null, l
 
 // The Estetika hub: 8 plain link-cards (no expandable panels), every card
 // leads to a detail page that does have expandable cards.
-async function runHub(browser, width, port, path) {
+async function runHub(browser, width, port, { path, cards: expectedCards, folder }) {
   const height = viewportHeight(width);
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
@@ -1091,9 +1150,10 @@ async function runHub(browser, width, port, path) {
   if (!fonts.fraunces || !fonts.manrope)
     rec.problems.push(`fonts not loaded: ${JSON.stringify(fonts)}`);
 
-  // exactly 8 link cards, none of them expandable
+  // exactly the expected number of link cards, none of them expandable
   const linkCards = await page.locator("#storitve a").count();
-  if (linkCards !== 8) rec.problems.push(`expected 8 hub link cards, got ${linkCards}`);
+  if (linkCards !== expectedCards)
+    rec.problems.push(`expected ${expectedCards} hub link cards, got ${linkCards}`);
   checkCardTitleAlignment(rec, await page.evaluate(JS.cardTitleOffsets), name);
   const dataCards = await page.locator("#storitve [data-card]").count();
   if (dataCards !== 0)
@@ -1108,11 +1168,10 @@ async function runHub(browser, width, port, path) {
 
   // following the first card must land on a detail page with expandable cards
   await page.locator("#storitve a").first().click();
-  await page.waitForURL((url) => url.pathname.includes("/estetika/"), { timeout: 10000 });
+  await page.waitForURL((url) => url.pathname.includes(folder), { timeout: 10000 });
   await page.waitForTimeout(400);
-  const detailCards = await page.locator(".sub-row").count();
-  if (detailCards < 1)
-    rec.problems.push("clicked hub card leads to a page without expandable rows");
+  const detailTitle = (await page.locator("main h1").textContent())?.trim();
+  if (!detailTitle) rec.problems.push("clicked hub card leads to a page without a title");
 
   await context.close();
   return rec;
@@ -1245,6 +1304,107 @@ async function runInfoPage(browser, width, port, path) {
   return rec;
 }
 
+// Footer service switcher (flat tabs): each page starts on its own service, a
+// tab shows that service's contacts and hours under KONTAKT / DELOVNI ČAS
+// labels, the active tab is a plain underlined tab at every width (short labels
+// below 640px, so all three sit on one row), and switching never moves the
+// footer. Tabs are found by data-key because their visible text depends on width.
+const FOOTER_PAGES = [
+  { path: "narocanje.html", start: "gastro" },
+  { path: "storitve/zobozdravstvo/implantologija.html", start: "zobna" },
+  { path: "storitve/estetika/lasje.html", start: "estetika" },
+];
+const FOOTER_TEL = {
+  gastro: "tel:+38659912340",
+  zobna: "tel:+38651415868",
+  estetika: "tel:+38631391662",
+};
+
+async function runFooter(browser, width, port, { path, start }) {
+  const height = viewportHeight(width);
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  const rec = { width, subpage: `footer ${path}`, problems: [] };
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning")
+      rec.problems.push(`console ${m.type()}: ${m.text().slice(0, 150)}`);
+  });
+
+  await page.goto(`http://127.0.0.1:${port}/${path}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(400);
+
+  const tabs = page.locator("footer [role='tablist'] [role='tab']");
+  if ((await tabs.count()) !== 3) rec.problems.push(`expected 3 service tabs, got ${await tabs.count()}`);
+
+  const read = () =>
+    page.evaluate(() => {
+      const f = document.querySelector("footer");
+      const selected = [...f.querySelectorAll("[role='tab'][aria-selected='true']")].map((b) => b.dataset.key);
+      const panel = [...f.querySelectorAll("[role='tabpanel']")].find((p) => !p.closest("[inert]") && !p.inert);
+      const visibleTels = [...f.querySelectorAll("a[href^='tel:']")]
+        .filter((a) => !a.closest("[inert]"))
+        .map((a) => a.getAttribute("href"));
+      // the two field labels above the contacts and the hours (textContent: they are uppercased by CSS)
+      const labels = panel ? [...panel.querySelectorAll("p")].map((p) => p.textContent.trim()) : [];
+      // the active tab is a plain underlined text tab, and all tabs share one row
+      const active = f.querySelector("[role='tab'][aria-selected='true']");
+      const cs = getComputedStyle(active);
+      const mark = { underline: cs.borderBottomWidth, bg: cs.backgroundColor };
+      const tops = [...f.querySelectorAll("[role='tab']")].map((t) => Math.round(t.getBoundingClientRect().top));
+      return { selected, visibleTels, labels, mark, tops, h: Math.round(f.getBoundingClientRect().height) };
+    });
+
+  const first = await read();
+  if (first.selected.join() !== start) rec.problems.push(`default tab is "${first.selected}", expected "${start}"`);
+
+  for (const key of Object.keys(FOOTER_TEL)) {
+    await page.locator(`footer [role='tab'][data-key='${key}']`).click();
+    await page.waitForTimeout(250); // tabs fade their colors (150ms); read the settled state
+    const now = await read();
+    if (now.selected.join() !== key) rec.problems.push(`after clicking "${key}" the selected tab is "${now.selected}"`);
+    if (now.mark.underline !== "2px" || now.mark.bg !== "rgba(0, 0, 0, 0)")
+      rec.problems.push(`"${key}": active tab is not a plain underlined tab (${JSON.stringify(now.mark)})`);
+    if (new Set(now.tops).size !== 1)
+      rec.problems.push(`"${key}": tabs are not on one row (tops ${now.tops})`);
+    if (now.labels.join() !== "Kontakt,Delovni čas")
+      rec.problems.push(`"${key}": field labels are "${now.labels}", expected "Kontakt,Delovni čas"`);
+    if (!now.visibleTels.includes(FOOTER_TEL[key]))
+      rec.problems.push(`"${key}": ${FOOTER_TEL[key]} is not in the visible panel (${now.visibleTels})`);
+    const leaked = Object.entries(FOOTER_TEL).filter(([k, t]) => k !== key && now.visibleTels.includes(t));
+    if (leaked.length) rec.problems.push(`"${key}": ${leaked.map(([k]) => k)} contacts are still reachable`);
+    if (now.h !== first.h) rec.problems.push(`footer height changed from ${first.h} to ${now.h} on "${key}"`);
+  }
+
+  // keyboard: Home / ArrowRight / ArrowLeft move the selection and the focus
+  const focused = () =>
+    page.evaluate(() => {
+      const el = document.activeElement;
+      return el?.getAttribute("role") === "tab" ? el.dataset.key : null;
+    });
+  for (const [key, expected] of [
+    ["Home", "gastro"],
+    ["ArrowRight", "zobna"],
+    ["ArrowLeft", "gastro"],
+  ]) {
+    await page.keyboard.press(key);
+    const sel = (await read()).selected.join();
+    if (sel !== expected || (await focused()) !== expected)
+      rec.problems.push(`${key}: selected "${sel}", focused "${await focused()}", expected "${expected}"`);
+  }
+
+  const st = await page.evaluate(JS.state);
+  if (st.scrollWidth > st.innerWidth)
+    rec.problems.push(`horizontal overflow: ${st.scrollWidth} > ${st.innerWidth}`);
+  await page.locator(`footer [role='tab'][data-key='${start}']`).click(); // back to the page's own service for the screenshot
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(350); // let the crossfade finish
+  await page.locator("footer").screenshot({ path: resolve(SHOTS, `${width}-footer-${path.replace(/[\\/]/g, "-").replace(".html", "")}.png`) });
+
+  await context.close();
+  return rec;
+}
+
 // Following search results: a card result on another page navigates there and
 // opens that card; a card result on the same page opens it without a reload.
 async function runSearchNav(browser, width, port) {
@@ -1270,27 +1430,44 @@ async function runSearchNav(browser, width, port) {
   await page.waitForTimeout(300);
   await page.locator("#search-results [role='option']").first().click();
   try {
+    await page.waitForURL((url) => url.pathname.endsWith("/storitve/zobozdravstvo/ortodontija.html"), {
+      timeout: 10000,
+    });
+  } catch {
+    rec.problems.push(`"invisalign" result did not reach zobozdravstvo/ortodontija.html (at ${page.url()})`);
+  }
+
+  await page.goto(`http://127.0.0.1:${port}/cenik.html`, { waitUntil: "networkidle" });
+  await page.click("button[aria-label='Iskanje']");
+  await page.fill("#search-panel input", "kolonoskopija");
+  await page.waitForTimeout(300);
+  await page.locator("#search-results [role='option']").first().click();
+  try {
     await page.waitForURL(
-      (url) => url.pathname.endsWith("/storitve/zobozdravstvo.html") && url.hash === "#sub-ortodontija",
+      (url) => url.pathname.endsWith("/storitve/interna-medicina.html") && url.hash === "#sub-kolonoskopija",
       { timeout: 10000 }
     );
   } catch {
-    rec.problems.push(`result click did not reach zobozdravstvo.html#sub-ortodontija (at ${page.url()})`);
+    rec.problems.push(`result click did not reach interna-medicina.html#sub-kolonoskopija (at ${page.url()})`);
   }
   await page.waitForFunction(() => window.Alpine, undefined, { timeout: 8000 });
   await page.waitForTimeout(2500); // card flight (~0.9 s) + glide scroll (1 s)
   if ((await openPanels().count()) !== 1)
     rec.problems.push(`card did not open after following the result (${await openPanels().count()} panels)`);
-  else if ((await openPanels().first().getAttribute("aria-label")) !== "Ortodontija")
+  else if ((await openPanels().first().getAttribute("aria-label")) !== "Kolonoskopija")
     rec.problems.push("wrong card opened after following the result");
+  // The card sits near the page bottom: where the page cannot scroll any further
+  // the panel stays as high as the page allows, which is fine (same rule as the deep link check).
+  const atPageBottom = () =>
+    page.evaluate(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2);
   const landedTop = await page.evaluate(JS.openPanelTop);
-  if (landedTop === null || landedTop < 80 || landedTop > 130)
+  if (landedTop === null || (!(await atPageBottom()) && (landedTop < 80 || landedTop > 130)))
     rec.problems.push(`page did not scroll to the card opened by the result (panel top=${landedTop}px, expected just below the header)`);
   await page.screenshot({ path: resolve(SHOTS, `${width}-search-opened-card.png`) });
 
   // same page: Enter on the first result switches to another card, no reload
   await page.click("button[aria-label='Iskanje']");
-  await page.fill("#search-panel input", "implantologija");
+  await page.fill("#search-panel input", "sedacija");
   await page.waitForTimeout(300);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(2500);
@@ -1298,10 +1475,10 @@ async function runSearchNav(browser, width, port) {
     rec.problems.push("search panel stayed open after choosing a result");
   if ((await openPanels().count()) !== 1)
     rec.problems.push(`same-page result left ${await openPanels().count()} open panels`);
-  else if ((await openPanels().first().getAttribute("aria-label")) !== "Implantologija")
-    rec.problems.push("same-page result did not open the Implantologija card");
+  else if ((await openPanels().first().getAttribute("aria-label")) !== "Sedacija")
+    rec.problems.push("same-page result did not open the Sedacija card");
   const switchedTop = await page.evaluate(JS.openPanelTop);
-  if (switchedTop === null || switchedTop < 80 || switchedTop > 130)
+  if (switchedTop === null || (!(await atPageBottom()) && (switchedTop < 80 || switchedTop > 130)))
     rec.problems.push(`page did not scroll to the card opened by the same-page result (panel top=${switchedTop}px)`);
 
   await context.close();
@@ -1324,13 +1501,21 @@ async function main() {
         results.push(await runSubpage(browser, width, port, path, cardCount, intro, lead));
       }
     }
-    for (const width of SUBPAGE_WIDTHS) {
-      process.stdout.write(`--- ${HUB.path} (hub) ${width}px ---\n`);
-      results.push(await runHub(browser, width, port, HUB.path));
+    for (const hub of HUBS) {
+      for (const width of SUBPAGE_WIDTHS) {
+        process.stdout.write(`--- ${hub.path} (hub) ${width}px ---\n`);
+        results.push(await runHub(browser, width, port, hub));
+      }
     }
     for (const width of SUBPAGE_WIDTHS) {
       process.stdout.write(`--- search navigation ${width}px ---\n`);
       results.push(await runSearchNav(browser, width, port));
+    }
+    for (const fp of FOOTER_PAGES) {
+      for (const width of SUBPAGE_WIDTHS) {
+        process.stdout.write(`--- footer ${fp.path} ${width}px ---\n`);
+        results.push(await runFooter(browser, width, port, fp));
+      }
     }
     const INFO_PAGES = ["narocanje.html", "urnik.html", "cenik.html"];
     for (const path of INFO_PAGES) {

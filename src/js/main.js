@@ -205,7 +205,79 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Site header: mobile menu state (open / servicesOpen / estetikaOpen) plus
+  // Footer service switcher (flat tabs): one tab per ambulanta, the selected
+  // one shows its own contacts and opening hours. `initial` is the key the
+  // page starts on (set per page in the footer markup). Data and keyboard
+  // handling only, all classes live in the HTML. Keep the data in step with
+  // narocanje.html and urnik.html.
+  Alpine.data("footerServices", (initial) => ({
+    active: initial || "gastro",
+    services: [
+      {
+        key: "gastro",
+        label: "Gastroenterologija",
+        short: "Gastro",
+        contacts: [
+          { label: "Z napotnico", href: "tel:+38659912340", text: "+386 5 99 12340" },
+          { label: "Samoplačniki", href: "tel:+38641442901", text: "+386 41 442 901" },
+          { href: "mailto:info@klanmedic.si", text: "info@klanmedic.si" },
+        ],
+        hours: [
+          { days: "Pon", time: "12:00–19:30" },
+          { days: "Tor, čet, pet", time: "7:00–14:00" },
+          { days: "Sre", time: "13:00–20:00" },
+          { days: "Sob–Ned", time: "zaprto", closed: true },
+        ],
+      },
+      {
+        key: "zobna",
+        label: "Zobozdravstvo",
+        short: "Zobozdravstvo",
+        contacts: [
+          { href: "tel:+38651415868", text: "+386 51 415 868" },
+          { href: "mailto:lucija.klancic@klanmedic.si", text: "lucija.klancic@klanmedic.si" },
+        ],
+        hours: [
+          { days: "Pon", time: "12:30–19:30" },
+          { days: "Tor–Pet", time: "7:30–14:30" },
+          { days: "Sob–Ned", time: "zaprto", closed: true },
+        ],
+      },
+      {
+        key: "estetika",
+        label: "Estetika",
+        short: "Estetika",
+        contacts: [
+          { href: "tel:+38631391662", text: "+386 31 391 662" },
+          { href: "mailto:estetika@klanmedic.si", text: "estetika@klanmedic.si" },
+        ],
+        hours: [{ days: "Po dogovoru", time: "", closed: true }],
+      },
+    ],
+    select(key) {
+      this.active = key;
+    },
+    // Arrow keys / Home / End move between the tabs (ARIA tabs pattern).
+    onKey(event) {
+      const keys = this.services.map((s) => s.key);
+      const i = keys.indexOf(this.active);
+      let next = null;
+      if (event.key === "ArrowRight") next = (i + 1) % keys.length;
+      else if (event.key === "ArrowLeft") next = (i - 1 + keys.length) % keys.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = keys.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      this.active = keys[next];
+      const tab = event.currentTarget
+        .closest("[role=tablist]")
+        .querySelector(`[role=tab][data-key="${keys[next]}"]`);
+      if (tab) tab.focus();
+    },
+  }));
+
+  // Site header: mobile menu state (open / servicesOpen / estetikaOpen /
+  // zoboOpen) plus
   // the desktop mega-menu. `desk` is the panel that is open, `shown` is the
   // panel whose content stays rendered, so the content doesn't vanish while
   // the header is still sliding shut. The search drop panel (searchOpen,
@@ -214,9 +286,12 @@ document.addEventListener("alpine:init", () => {
     open: false,
     servicesOpen: false,
     estetikaOpen: false,
+    zoboOpen: false,
     desk: null,
     shown: null,
-    deskEst: false, // Estetika subpages expanded inside the services panel
+    // Which row of the services panel has its subpages expanded:
+    // null | 'zobozdravstvo' | 'estetika'
+    deskSub: null,
     closeTimer: null,
     hoverable: window.matchMedia("(hover: hover)").matches,
     searchOpen: false,
@@ -261,6 +336,7 @@ document.addEventListener("alpine:init", () => {
       this.open = false;
       this.servicesOpen = false;
       this.estetikaOpen = false;
+      this.zoboOpen = false;
       this.searchOpen = true;
       this.searchFailed = false;
       loadSearchIndex().then(
@@ -334,8 +410,8 @@ document.addEventListener("alpine:init", () => {
     openDesk(key) {
       clearTimeout(this.closeTimer);
       this.closeSearch();
-      // switching panels (or reopening) always starts with Estetika collapsed
-      if (this.desk !== key) this.deskEst = false;
+      // switching panels (or reopening) always starts with the subpages collapsed
+      if (this.desk !== key) this.deskSub = null;
       this.desk = this.shown = key;
     },
     toggleDesk(key) {
@@ -345,10 +421,10 @@ document.addEventListener("alpine:init", () => {
     closeDesk() {
       clearTimeout(this.closeTimer);
       this.desk = null;
-      this.deskEst = false;
+      this.deskSub = null;
     },
-    toggleEst() {
-      this.deskEst = !this.deskEst;
+    toggleSub(key) {
+      this.deskSub = this.deskSub === key ? null : key;
     },
     closeDeskSoon() {
       clearTimeout(this.closeTimer);
@@ -1028,8 +1104,10 @@ document.addEventListener("alpine:init", () => {
   };
   const panelEase = cubicBezier(0.22, 1, 0.36, 1);
 
-  // Accordion list used for the sub-services on storitve/estetika/*.html.
-  // Same item shape as `subservices`. One row is open at a time, and the first
+  // Accordion list used for the sub-services on storitve/estetika/*.html and
+  // storitve/zobozdravstvo/*.html. Same item shape as `subservices`, except
+  // that `long` may also be an array of paragraphs (the zobozdravstvo pages
+  // render it that way). One row is open at a time, and the first
   // is open on load. `shown` is the slug whose photo is displayed: from lg the
   // photos are stacked in a sticky frame beside the list and the open row's
   // fades in (closing a row keeps its photo up); below lg the open row shows

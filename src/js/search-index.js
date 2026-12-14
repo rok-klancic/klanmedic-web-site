@@ -129,9 +129,9 @@ window.KLANMEDIC_SEARCH = [
     title: "Naročanje",
     section: "Informacije",
     url: "narocanje.html",
-    desc: "Gastroenterološka ambulanta, zobna ambulanta in KlanMedic Estetika — e-pošta in telefon za naročanje.",
+    desc: "Gastroenterologija, zobozdravstvo in estetika — e-pošta in telefon za naročanje.",
     keywords:
-      "naročanje z napotnico samoplačniki info@klanmedic.si lucija.klancic@klanmedic.si estetika@klanmedic.si 05 99 12340 041 442 901 051 415 868 031 391 662 Cesta Prekomorskih brigad 3 b Šempeter pri Gorici",
+      "gastroenterološka ambulanta zobna ambulanta KlanMedic Estetika naročanje z napotnico samoplačniki info@klanmedic.si lucija.klancic@klanmedic.si estetika@klanmedic.si 05 99 12340 041 442 901 051 415 868 031 391 662 Cesta Prekomorskih brigad 3 b Šempeter pri Gorici",
     syn: "kontakt kontakti telefon telefonska številka e-pošta email naslov naročilo termin rezervacija",
   },
   {
@@ -146,18 +146,18 @@ window.KLANMEDIC_SEARCH = [
     title: "Delovni časi",
     section: "Urnik",
     url: "urnik.html#delovni-casi",
-    desc: "Urnik naročanja, zobna ambulanta in gastroenterološka ambulanta po dnevih.",
+    desc: "Urnik naročanja, zobozdravstvo in gastroenterologija po dnevih.",
     keywords:
-      "ponedeljek torek sreda četrtek petek 12:00–20:00 8:00–15:00 samoplačniki po dogovoru",
+      "zobna ambulanta gastroenterološka ambulanta ponedeljek torek sreda četrtek petek 12:00–20:00 8:00–15:00 samoplačniki po dogovoru",
     syn: "odpiralni čas odpiralni časi delovni čas obratovalni čas ura kdaj ste odprti",
   },
   {
     title: "Čakalne dobe",
     section: "Urnik",
     url: "urnik.html#cakalne-dobe",
-    desc: "Čakalne dobe za zobno in gastroenterološko ambulanto.",
+    desc: "Čakalne dobe za zobozdravstvo in gastroenterologijo.",
     keywords:
-      "prvi pregled protetika gastroskopija ezofagodastroduodenskopija EGDSK kolonoskopija SVIT UZ trebuha zelo hitro hitro redno",
+      "zobna ambulanta gastroenterološka ambulanta prvi pregled protetika gastroskopija ezofagodastroduodenskopija EGDSK kolonoskopija SVIT UZ trebuha zelo hitro hitro redno",
     syn: "čakalna doba čakalna vrsta koliko se čaka",
   },
   {
@@ -169,20 +169,20 @@ window.KLANMEDIC_SEARCH = [
     syn: "cena koliko stane stroški",
   },
 
-  // ----------------------------------------------- Zobozdravstvo (cards)
+  // ----------------------------------------------- Zobozdravstvo (pages)
   {
     title: "Estetsko zobozdravstvo",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-estetsko-zobozdravstvo",
-    desc: "Beljenje zob (klasično in lasersko), keramične fasete, polne keramične prevleke.",
+    url: "storitve/zobozdravstvo/estetsko-zobozdravstvo.html",
+    desc: "Lep nasmeh ni le odraz zdravih zob, temveč tudi pomemben del vaše samozavesti.",
     keywords:
-      "estetsko zobozdravstvo beljenje zob klasično lasersko keramične fasete polne keramične prevleke",
-    syn: "beli zobje bel nasmeh lep nasmeh",
+      "estetsko zobozdravstvo estetski rezultat naraven videz nasmeh barva oblika zob",
+    syn: "lep nasmeh estetika zob",
   },
   {
     title: "Implantologija",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-implantologija",
+    url: "storitve/zobozdravstvo/implantologija.html",
     desc: "Z vsadki nadomeščamo posamezne ali več manjkajočih zob.",
     keywords:
       "implantologija vsadki brezzobe čeljusti dvig sinusnega dna kost sistem Advan fiksni snemni protetični nadomestki",
@@ -191,7 +191,7 @@ window.KLANMEDIC_SEARCH = [
   {
     title: "Ortodontija",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-ortodontija",
+    url: "storitve/zobozdravstvo/ortodontija.html",
     desc: "Invisalign opornice so udobne, snemljive, skoraj nevidne in ne vplivajo na vaše vsakodnevno življenje.",
     keywords:
       "ortodontija sistem Invisalign opornice premik zob popoln nasmeh 3D posnetek zob plan terapij",
@@ -200,37 +200,105 @@ window.KLANMEDIC_SEARCH = [
   {
     title: "Endodontija",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-endodontija",
-    desc: "Vse posege izvajamo z mikroskopom, sistemom za strojno širjenje kanalov in UZ irigacijo.",
-    keywords: "endodontija mikroskop strojno širjenje kanalov UZ irigacija",
-    syn: "zdravljenje kanalov koreninski kanal",
+    url: "storitve/zobozdravstvo/endodontija.html",
+    desc: "Zdravljenje koreninskih kanalov izvajamo z dentalnim mikroskopom Zeiss.",
+    keywords:
+      "endodontija zdravljenje koreninskih kanalov dentalni mikroskop Zeiss strojno širjenje Fotona SSP SWEEPS kemično-mehanski postopki razkuževanje",
+    syn: "zdravljenje kanalov koreninski kanal živec zoba",
   },
   {
     title: "Zobna protetika",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-zobna-protetika",
-    desc: "Opremljeni smo s 3D intraoralnim skenerjem 3Shape TRIOS 3.",
+    url: "storitve/zobozdravstvo/zobna-protetika.html",
+    desc: "Skrbno načrtovana protetična oskrba povrne naraven videz nasmeha, žvečenje in govor.",
     keywords:
-      "zobna protetika snemna fiksna na vsadkih 3D intraoralni skener 3Shape TRIOS 3",
+      "zobna protetika protetična oskrba zobnoprotetične rešitve manjkajoči ali poškodovani zobje",
     syn: "zobna proteza proteze",
   },
   {
     title: "Preventivno zobozdravstvo",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-preventivno-zobozdravstvo",
-    desc: "Odstranjevanje trdih in mehkih zobnih oblog, peskanje, kiretaža žepkov, laserska dezinfekcija.",
+    url: "storitve/zobozdravstvo/preventivno-zobozdravstvo.html",
+    desc: "Veliko skrb posvečamo preventivi: čiščenje trdih in mehkih zobnih oblog z individualnim svetovanjem.",
     keywords:
-      "preventivno zobozdravstvo zobne obloge peskanje kiretaža žepkov ob zobeh in vsadkih laserska dezinfekcija",
-    syn: "čiščenje zob zobni kamen ustna higiena",
+      "preventivno zobozdravstvo preventiva zobne obloge individualno svetovanje parodontalna bolezen laser Fotona",
+    syn: "čiščenje zob zobni kamen ustna higiena paradontoza paradontalna bolezen dlesni",
   },
   {
-    title: "A-PRF centrifuga",
+    title: "BIO PRF in DUO QUATTRO centrifuga",
     section: "Zobozdravstvo",
-    url: "storitve/zobozdravstvo.html#sub-a-prf-centrifuga",
-    desc: "PRF – s trombociti bogati fibrinski čepi so bogat vir rastnih faktorjev in celic, ki vplivajo na celjenje in obnovo tkiv.",
+    url: "storitve/zobozdravstvo/prf-centrifuga.html",
+    desc: "S horizontalno centrifugo in centrifugo s fiksnim kotom izdelujemo PRF, s trombociti bogat fibrin.",
     keywords:
-      "A-PRF PRF centrifuga trombociti fibrinski čepi rastni faktorji celjenje rane volumen kosti implantologija",
-    syn: "",
+      "BIO PRF DUO QUATTRO centrifuga PRF Platelet-Rich Fibrin trombociti rastni faktorji fibrinska matrica levkociti prekrivanje recesij dlesni kostna regeneracija parodontalna regeneracija oskrba rane po ekstrakciji zoba",
+    syn: "A-PRF fibrin plazma celjenje rane",
+  },
+
+  // ------------------------------------------ Estetsko zobozdravstvo (cards)
+  {
+    title: "Beljenje zob",
+    section: "Estetsko zobozdravstvo",
+    url: "storitve/zobozdravstvo/estetsko-zobozdravstvo.html#sub-beljenje-zob",
+    desc: "Z beljenjem zob učinkovito osvežimo njihov videz in zmanjšamo obarvanost.",
+    keywords:
+      "beljenje zob obarvanost hrana pijača kajenje staranje naraven odtenek zdravje zob in dlesni",
+    syn: "beli zobje bel nasmeh svetlejši zobje",
+  },
+  {
+    title: "Keramične fasete",
+    section: "Estetsko zobozdravstvo",
+    url: "storitve/zobozdravstvo/estetsko-zobozdravstvo.html#sub-keramicne-fasete",
+    desc: "Tanka, individualno izdelana keramična nadomestila na sprednji površini zob.",
+    keywords:
+      "keramične fasete obarvanost oblika zob obrabljeni robovi razmiki med zobmi prosojnost estetska rešitev",
+    syn: "fasete lep nasmeh",
+  },
+  {
+    title: "Keramične prevleke",
+    section: "Estetsko zobozdravstvo",
+    url: "storitve/zobozdravstvo/estetsko-zobozdravstvo.html#sub-keramicne-prevleke",
+    desc: "Obnova poškodovanih, oslabljenih ali močno spremenjenih zob s sodobno keramiko.",
+    keywords:
+      "keramične prevleke poškodovani oslabljeni zobje naravna prosojnost estetika funkcija",
+    syn: "krone zobne krone",
+  },
+
+  // ------------------------------------------------ Zobna protetika (cards)
+  {
+    title: "Zobne prevleke",
+    section: "Zobna protetika",
+    url: "storitve/zobozdravstvo/zobna-protetika.html#sub-zobne-prevleke",
+    desc: "Obnova močno poškodovanih, oslabljenih ali estetsko spremenjenih zob.",
+    keywords:
+      "zobne prevleke keramični materiali naravna oblika velikost barva funkcija zaščita zoba",
+    syn: "krone zobne krone",
+  },
+  {
+    title: "Zobni mostički",
+    section: "Zobna protetika",
+    url: "storitve/zobozdravstvo/zobna-protetika.html#sub-zobni-mosticki",
+    desc: "Rešitev za nadomeščanje enega ali več manjkajočih zob.",
+    keywords:
+      "zobni mostički nosilni zobje vrzel v zobnem loku žvečna funkcija zobne sile",
+    syn: "most mostiček manjkajoč zob",
+  },
+  {
+    title: "Zobne proteze",
+    section: "Zobna protetika",
+    url: "storitve/zobozdravstvo/zobna-protetika.html#sub-zobne-proteze",
+    desc: "Nadomeščanje večjega števila manjkajočih zob ali vseh zob v čeljusti.",
+    keywords:
+      "zobne proteze individualno izdelane udobje funkcionalnost estetski videz",
+    syn: "proteza zobovje umetni zobje",
+  },
+  {
+    title: "Protetika na zobnih vsadkih",
+    section: "Zobna protetika",
+    url: "storitve/zobozdravstvo/zobna-protetika.html#sub-protetika-na-zobnih-vsadkih",
+    desc: "Zobni vsadki so stabilna osnova za prevleke, mostičke ali zobne proteze.",
+    keywords:
+      "protetika na zobnih vsadkih zobni vsadki posamezne prevleke mostički zobne proteze stabilnost",
+    syn: "implantat implantati vsadek",
   },
 
   // ------------------------------------------- Gastroenterologija (cards)

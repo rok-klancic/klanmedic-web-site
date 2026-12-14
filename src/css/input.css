@@ -7,6 +7,8 @@
   --color-sand: #B58A62;
   --color-hairline: #B9B5AA;
   --color-muted: #756F65;
+  /* Footer background only: sage tinted toward sand, to set the footer apart. */
+  --color-footer: #F3EDE2;
 
   --font-fraunces: "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;

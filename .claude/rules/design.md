@@ -9,7 +9,7 @@ paths:
 
 Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the code.
 
-## Color: six tokens only (defined in `@theme`)
+## Color: seven tokens only (defined in `@theme`)
 | Class stem | Hex | Use |
 | --- | --- | --- |
 | `sage` | `#FCFAF5` | page background (`bg-sage`) |
@@ -18,6 +18,7 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 | `sand` | `#B58A62` | accent only (see the sand budget) |
 | `hairline` | `#B9B5AA` | all borders (`border-hairline`) |
 | `muted` | `#756F65` | captions, meta, secondary text |
+| `footer` | `#F3EDE2` | footer background only (`bg-footer`); focus rings inside it use `ring-offset-footer` |
 
 - Never use `blue-*`, `slate-*`, `gray-*` or other default palette colors. Never use `bg-white` or `#FFF`.
 - Borders are always 1px and always `border-hairline`.
@@ -55,12 +56,12 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Subpage hero: full-bleed image under `bg-sage/80`, headline in `text-forest`, meta in `text-muted`, sand rule under the H1.
 - The dark scrim (`bg-forest/65`) and the full-card haze are retired. Do not reintroduce them.
 
-## Accordion with side image (estetika detail pages, `subserviceList`)
+## Accordion with side image (estetika and zobozdravstvo detail pages, `subserviceList`)
 - From `lg`: a 6/6 split inside the container, accordion on the left, 4:3 image frame on the right, sticky and vertically centred in the visible screen under the header (it stops where the list ends). Every row's photo is stacked in the frame and the open row's crossfades in (no motion under `prefers-reduced-motion`). The side image is `aria-hidden`.
 - One row open at a time, the first open on load (a `#sub-<slug>` link opens that row instead). Closing the open row keeps its photo showing.
 - Rows show only their title, never underlined.
 - Opening a row (tap or `#sub-<slug>` link) scrolls it to the centre of the visible screen below the header, in step with the panels' animation (a row taller than the screen: top just under the header). Under `prefers-reduced-motion` it jumps there.
-- Below `lg`: no side column; the open row shows its image under its text, small and centred in the row: 4:3, 80% of the row, max 20rem.
+- Below `lg`: no side column; the open row shows its image under its text, small and centred in the row: 4:3, 80% of the row below `sm`, and from `sm` `min(80%, 26rem)` (so at most ~312px tall; the image must not dominate the row's height).
 - Photos are prepared at 4:3 (the shape of every frame). Optional per-item `focus` (e.g. `"50% 30%"`) = `object-position`, default centre. Never stretch images to the text height.
 
 ## Team section (`#team`, `teamStrips`)
@@ -68,3 +69,10 @@ Condensed from `DESIGN.md` (the source of truth). If the code disagrees, fix the
 - Auto-advance at every width: every 6s while the strips are on screen. It pauses on hover/focus inside and in a hidden tab, stops for good after any explicit choice (click, tap, swipe, dot, key focus), and never runs under `prefers-reduced-motion`.
 - Color marks state: the open portrait is in true color; closed portraits are only slightly desaturated (`#team-duotone` SVG filter, saturate 0.7). No new color tokens.
 - Skip the open/close and color transitions under `prefers-reduced-motion`.
+
+## Footer service switcher (`footerServices`)
+- Flat text tabs for the contact and opening hours of the three ambulante (gastro, zobna, estetika), capped at `max-w-[46rem]`. Keep it as quiet as the other footer columns: no card, box or heading, just one hairline, one underline and two small labels.
+- One tab style at every width, no pills: plain text tabs on one `border-hairline` line; active = `text-forest` + 2px `border-forest` underline, inactive = `text-muted` (hover `text-forest`). Below `sm` the tabs use short labels (`short` in the data: "Gastro", "Zobozdravstvo", "Estetika") so all three fit one row; from `sm` the full names. The full name is always the `aria-label`.
+- Under the tabs, directly on the footer background: a **Kontakt** caption above the contacts and a **Delovni čas** caption above the hours (`text-sm font-medium uppercase tracking-wide text-muted`, like NAVIGACIJA), side by side from `sm`, stacked on phones. These two labels say what the block shows, so there is no shared caption above the tabs. No sand.
+- All panels share one grid cell, so the footer height never changes when switching. The crossfade is `motion-safe` only. ARIA tabs pattern: arrow keys, Home, End.
+- Default tab follows the page: `storitve/zobozdravstvo*` → `zobna`, `storitve/estetika*` → `estetika`, everything else → `gastro` (the key in `x-data="footerServices('…')"`). The data (contacts, hours, titles) is in `main.js`; keep it in step with `narocanje.html` and `urnik.html`.
