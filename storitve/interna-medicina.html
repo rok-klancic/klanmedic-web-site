@@ -1090,10 +1090,10 @@
           </div>
 
           <div class="col-span-2 max-w-[46rem]" x-data="footerServices('gastro')">
-            <!-- Underlined text tabs at every width: short labels on phones
-                 so all three fit one row, full names from sm. -->
+            <!-- Underlined text tabs at every width, full names; the row wraps onto a
+                 second line on narrow phones. -->
             <div
-              class="mb-6 flex gap-6 border-b border-hairline sm:gap-7"
+              class="mb-6 flex flex-wrap gap-x-6 gap-y-1 border-b border-hairline sm:gap-x-7"
               role="tablist"
               aria-label="Izberite ambulanto"
             >
@@ -1107,14 +1107,13 @@
                     : 'border-transparent text-muted hover:text-forest'"
                   :id="'footer-tab-' + s.key"
                   :data-key="s.key"
-                  :aria-label="s.label"
                   :aria-selected="active === s.key"
                   :aria-controls="'footer-panel-' + s.key"
                   :tabindex="active === s.key ? 0 : -1"
                   @click="select(s.key)"
                   @keydown="onKey($event)"
-                ><span class="sm:hidden" x-text="s.short"></span
-                ><span class="hidden sm:inline" x-text="s.label"></span></button>
+                  x-text="s.label"
+                ></button>
               </template>
             </div>
 

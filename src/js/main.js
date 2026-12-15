@@ -216,7 +216,6 @@ document.addEventListener("alpine:init", () => {
       {
         key: "gastro",
         label: "Gastroenterologija",
-        short: "Gastro",
         contacts: [
           { label: "Z napotnico", href: "tel:+38659912340", text: "+386 5 99 12340" },
           { label: "Samoplačniki", href: "tel:+38641442901", text: "+386 41 442 901" },
@@ -232,7 +231,6 @@ document.addEventListener("alpine:init", () => {
       {
         key: "zobna",
         label: "Zobozdravstvo",
-        short: "Zobozdravstvo",
         contacts: [
           { href: "tel:+38651415868", text: "+386 51 415 868" },
           { href: "mailto:lucija.klancic@klanmedic.si", text: "lucija.klancic@klanmedic.si" },
@@ -246,7 +244,6 @@ document.addEventListener("alpine:init", () => {
       {
         key: "estetika",
         label: "Estetika",
-        short: "Estetika",
         contacts: [
           { href: "tel:+38631391662", text: "+386 31 391 662" },
           { href: "mailto:estetika@klanmedic.si", text: "estetika@klanmedic.si" },

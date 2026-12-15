@@ -1306,9 +1306,9 @@ async function runInfoPage(browser, width, port, path) {
 
 // Footer service switcher (flat tabs): each page starts on its own service, a
 // tab shows that service's contacts and hours under KONTAKT / DELOVNI ČAS
-// labels, the active tab is a plain underlined tab at every width (short labels
-// below 640px, so all three sit on one row), and switching never moves the
-// footer. Tabs are found by data-key because their visible text depends on width.
+// labels, the active tab is a plain underlined tab at every width, tabs always
+// show their full names (the row wraps on narrow phones), and switching never
+// moves the footer. Tabs are found by data-key.
 const FOOTER_PAGES = [
   { path: "narocanje.html", start: "gastro" },
   { path: "storitve/zobozdravstvo/implantologija.html", start: "zobna" },
@@ -1351,8 +1351,13 @@ async function runFooter(browser, width, port, { path, start }) {
       const active = f.querySelector("[role='tab'][aria-selected='true']");
       const cs = getComputedStyle(active);
       const mark = { underline: cs.borderBottomWidth, bg: cs.backgroundColor };
-      const tops = [...f.querySelectorAll("[role='tab']")].map((t) => Math.round(t.getBoundingClientRect().top));
-      return { selected, visibleTels, labels, mark, tops, h: Math.round(f.getBoundingClientRect().height) };
+      // tabs show their full names and none sticks out of the tablist
+      const list = f.querySelector("[role='tablist']").getBoundingClientRect();
+      const tabs = [...f.querySelectorAll("[role='tab']")].map((t) => {
+        const r = t.getBoundingClientRect();
+        return { text: t.textContent.trim(), out: r.left < list.left - 1 || r.right > list.right + 1 };
+      });
+      return { selected, visibleTels, labels, mark, tabs, h: Math.round(f.getBoundingClientRect().height) };
     });
 
   const first = await read();
@@ -1365,8 +1370,9 @@ async function runFooter(browser, width, port, { path, start }) {
     if (now.selected.join() !== key) rec.problems.push(`after clicking "${key}" the selected tab is "${now.selected}"`);
     if (now.mark.underline !== "2px" || now.mark.bg !== "rgba(0, 0, 0, 0)")
       rec.problems.push(`"${key}": active tab is not a plain underlined tab (${JSON.stringify(now.mark)})`);
-    if (new Set(now.tops).size !== 1)
-      rec.problems.push(`"${key}": tabs are not on one row (tops ${now.tops})`);
+    if (now.tabs.map((t) => t.text).join() !== "Gastroenterologija,Zobozdravstvo,Estetika")
+      rec.problems.push(`"${key}": tab labels are "${now.tabs.map((t) => t.text)}", expected the full names`);
+    if (now.tabs.some((t) => t.out)) rec.problems.push(`"${key}": a tab sticks out of the tablist`);
     if (now.labels.join() !== "Kontakt,Delovni čas")
       rec.problems.push(`"${key}": field labels are "${now.labels}", expected "Kontakt,Delovni čas"`);
     if (!now.visibleTels.includes(FOOTER_TEL[key]))
