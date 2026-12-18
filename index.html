@@ -45,6 +45,9 @@
       @keydown.escape.window="closeDesk(); closeSearch(true)"
       @click.outside="closeDesk()"
       x-show="$store.intro.ready"
+      x-transition:enter="transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
       x-cloak
     >
       <!-- The blur lives on this layer, not on <header> itself: an
@@ -67,8 +70,8 @@
       ></div>
 
       <nav
-        :class="[navVisible ? 'opacity-100' : 'pointer-events-none opacity-0', clicked ? 'delay-[1200ms] duration-[1200ms]' : 'duration-0']"
-        class="relative mx-auto flex max-w-site items-center justify-between gap-3 px-6 md:px-8 lg:px-10 2xl:px-16 py-5 transition-opacity sm:gap-6"
+        :class="navVisible ? 'opacity-100' : 'pointer-events-none opacity-0'"
+        class="relative mx-auto flex max-w-site items-center justify-between gap-3 px-6 md:px-8 lg:px-10 2xl:px-16 py-5 sm:gap-6"
       >
         <a
           href="#home"
@@ -817,21 +820,21 @@
           class="relative flex min-h-dvh w-full items-center justify-center"
           @click="enterIntro(true)"
         >
+          <!-- Intro layer: ferns + big Klanmedic text + hero image (visible at
+               scroll=0). Everything in here fades out as one. -->
           <div
-            class="intro-texture pointer-events-none absolute inset-0"
-            :style="introLayerStyle"
-            aria-hidden="true"
-          >
-            <span></span><span></span><span></span><span></span><span></span
-            ><span></span>
-          </div>
-
-          <!-- Intro layer: big Klanmedic text + hero image (visible at scroll=0) -->
-          <div
-            class="intro-layer absolute inset-x-0 top-0 h-dvh grid grid-cols-12 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] items-center gap-0 overflow-hidden px-6 md:px-0 lg:px-0"
+            class="intro-layer isolate absolute inset-x-0 top-0 h-dvh grid grid-cols-12 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] items-center gap-0 overflow-hidden px-6 md:px-0 lg:px-0"
             :class="clicked ? 'transition-opacity duration-[1200ms] ease-in-out' : ''"
             :style="introLayerStyle"
           >
+            <div
+              class="intro-texture pointer-events-none absolute inset-0 -z-10"
+              aria-hidden="true"
+            >
+              <span></span><span></span><span></span><span></span><span></span
+              ><span></span>
+            </div>
+
             <div
               class="col-span-12 row-start-1 grid w-full max-w-site grid-cols-12 items-center justify-self-center px-2 sm:px-4"
               style="container-type: inline-size;"
@@ -880,11 +883,20 @@
 
           <!-- Final layer: full hero content (visible after scroll) -->
           <div
-            class="final-layer relative mx-auto flex min-h-dvh w-full max-w-site items-center px-6 md:px-8 lg:px-10 2xl:px-16 py-28"
+            class="final-layer isolate relative mx-auto flex min-h-dvh w-full max-w-site items-center px-6 md:px-8 lg:px-10 2xl:px-16 py-28"
             :class="clicked ? 'transition-opacity delay-[1200ms] duration-[1200ms] ease-in-out' : ''"
             :style="finalStyle"
             x-cloak
           >
+            <!-- Phones only: the hero has no image there, so the ferns of the
+                 intro carry over and fade in with the copy. -->
+            <div
+              class="hero-texture pointer-events-none absolute inset-0 -z-10 sm:hidden"
+              aria-hidden="true"
+            >
+              <span></span><span></span><span></span>
+            </div>
+
             <div
               class="relative grid w-full grid-cols-1 items-center sm:grid-cols-12 sm:gap-x-6 md:gap-x-10 lg:grid-rows-[1fr_auto_auto_1fr]"
             >
