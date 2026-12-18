@@ -473,40 +473,45 @@ html.intro-skip .final-layer {
   will-change: opacity;
 }
 
+/*
+ * Intro leaves: six sprigs of brand/leaf.svg, one <span> each inside
+ * .intro-texture. They sit in two clusters on the left and right edges
+ * (some bleeding off the screen), sized, rotated and mirrored so they do
+ * not look stamped, and never behind the headline or the face. Each leaf
+ * is placed with --x/--y (top-left corner, % of the hero), --s (size, vw,
+ * clamped), --r (rotation), --f (-1 mirrors) and --o (opacity, 5-8%). No
+ * blur. Static, so nothing to switch off for prefers-reduced-motion. The
+ * layer itself fades with the intro (introLayerStyle).
+ */
 .intro-texture {
-  background-image:
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg"),
-    url("../images/brand/leaf.svg");
-  background-position: 8% 22%, 88% 18%, 74% 86%, 38% 76%, 56% 12%, 18% 68%, 92% 72%;
-  background-repeat: no-repeat;
-  background-size: 18rem, 13rem, 22rem, 10rem, 8rem, 12rem, 9rem;
-  filter: opacity(0.045);
+  overflow: hidden;
 }
 
-.intro-texture::before,
-.intro-texture::after {
+.intro-texture > span {
   position: absolute;
-  width: 15rem;
-  height: 15rem;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(6rem, var(--s), 34rem);
+  aspect-ratio: 1;
   background: url("../images/brand/leaf.svg") center / contain no-repeat;
-  content: "";
+  opacity: var(--o);
+  transform: rotate(var(--r, 0deg)) scaleX(var(--f, 1));
 }
 
-.intro-texture::before {
-  top: 38%;
-  right: 18%;
-  transform: scaleX(-1) rotate(14deg);
-}
+.intro-texture > span:nth-child(1) { --x: -5%; --y: 50%; --s: 24vw; --r: 12deg; --o: 0.08; }
+.intro-texture > span:nth-child(2) { --x: 7%; --y: 31%; --s: 11vw; --r: -18deg; --o: 0.06; --f: -1; }
+.intro-texture > span:nth-child(3) { --x: 12%; --y: 74%; --s: 8vw; --r: 30deg; --o: 0.05; }
+.intro-texture > span:nth-child(4) { --x: 81%; --y: 44%; --s: 22vw; --r: -14deg; --o: 0.08; --f: -1; }
+.intro-texture > span:nth-child(5) { --x: 73%; --y: 68%; --s: 10vw; --r: 20deg; --o: 0.06; }
+.intro-texture > span:nth-child(6) { --x: 90%; --y: 27%; --s: 8vw; --r: 24deg; --o: 0.05; --f: -1; }
 
-.intro-texture::after {
-  bottom: 8%;
-  left: 4%;
-  transform: scaleX(-1) rotate(-18deg);
+/* Below sm: three fewer, so the edges stay calm. */
+@media (width < 40rem) {
+  .intro-texture > span:nth-child(3),
+  .intro-texture > span:nth-child(5),
+  .intro-texture > span:nth-child(6) {
+    display: none;
+  }
 }
 
 @layer base {
