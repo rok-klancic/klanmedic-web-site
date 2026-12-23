@@ -581,31 +581,38 @@
               >
             </li>
             <li>
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-forest hover:bg-surface/60"
-                @click.stop="zoboOpen = !zoboOpen"
-                :aria-expanded="zoboOpen"
-                aria-controls="mobile-zobozdravstvo-menu"
-              >
-                Zobozdravstvo
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  class="transition-transform duration-200"
-                  :class="zoboOpen ? 'rotate-180' : ''"
+              <div class="flex items-center rounded-md hover:bg-surface/60">
+                <a
+                  href="../storitve/zobozdravstvo.html"
+                  class="block flex-1 rounded-md px-3 py-2.5 text-forest"
+                  >Zobozdravstvo</a
                 >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
+                <button
+                  type="button"
+                  class="-mr-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-forest"
+                  @click.stop="zoboOpen = !zoboOpen"
+                  :aria-expanded="zoboOpen"
+                  aria-controls="mobile-zobozdravstvo-menu"
+                  aria-label="Podmeni zobozdravstva"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="transition-transform duration-200"
+                    :class="zoboOpen ? 'rotate-180' : ''"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
 
               <ul
                 id="mobile-zobozdravstvo-menu"
@@ -678,32 +685,39 @@
               >
             </li>
             <li>
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-md px-3 py-2.5 font-semibold text-forest hover:bg-surface/60"
-                @click.stop="estetikaOpen = !estetikaOpen"
-                :aria-expanded="estetikaOpen"
-                aria-controls="mobile-estetika-menu"
-                aria-current="page"
-              >
-                Estetika
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  class="transition-transform duration-200"
-                  :class="estetikaOpen ? 'rotate-180' : ''"
+              <div class="flex items-center rounded-md hover:bg-surface/60">
+                <a
+                  href="../storitve/estetika.html"
+                  class="block flex-1 rounded-md px-3 py-2.5 text-forest font-semibold"
+                  aria-current="page"
+                  >Estetika</a
                 >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
+                <button
+                  type="button"
+                  class="-mr-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-forest"
+                  @click.stop="estetikaOpen = !estetikaOpen"
+                  :aria-expanded="estetikaOpen"
+                  aria-controls="mobile-estetika-menu"
+                  aria-label="Podmeni estetike"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="transition-transform duration-200"
+                    :class="estetikaOpen ? 'rotate-180' : ''"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
 
               <ul
                 id="mobile-estetika-menu"

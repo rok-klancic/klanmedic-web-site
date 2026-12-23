@@ -397,6 +397,22 @@ async function runWidth(browser, width, port) {
       rec.problems.push("mobile services submenu did not expand");
     await page.screenshot({ path: resolve(SHOTS, `${width}-menu-open.png`) });
 
+    // Zobozdravstvo and Estetika are links to their hub pages; a separate
+    // chevron button expands their subpages without closing the menu
+    for (const [hub, label, sub] of [
+      ["zobozdravstvo.html", "Podmeni zobozdravstva", "#mobile-zobozdravstvo-menu"],
+      ["estetika.html", "Podmeni estetike", "#mobile-estetika-menu"],
+    ]) {
+      if (!(await page.locator(`#mobile-services-menu a[href$='/${hub}']`).isVisible()))
+        rec.problems.push(`mobile menu has no visible link to ${hub}`);
+      await page.click(`#mobile-menu button[aria-label='${label}']`);
+      await page.waitForTimeout(300);
+      if (!(await page.locator(sub).isVisible()))
+        rec.problems.push(`mobile ${label} did not expand ${sub}`);
+      if (!(await page.locator("#mobile-menu").isVisible()))
+        rec.problems.push(`mobile menu closed when toggling ${label}`);
+    }
+
     // tapping a nav link inside the menu must close it
     await page.click("#mobile-menu a[href='#services']");
     await page.waitForTimeout(500);
