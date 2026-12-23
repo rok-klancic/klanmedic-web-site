@@ -1161,7 +1161,7 @@
           </h2>
         </div>
 
-        <!-- Below sm: centered scroll-snap carousel. sm to lg: strips in a swipable row. lg+: accordion. Auto-advance runs at every width. -->
+        <!-- Below sm: centered scroll-snap carousel. sm to lg: strips in a row moved by swipes (JS, no native snap). lg+: accordion. Auto-advance runs at every width. -->
         <div
           class="team-strips team-strips--veil mt-10 md:mt-12"
           x-ref="track"
@@ -1169,15 +1169,15 @@
           aria-roledescription="carousel"
           aria-label="Ekipa"
           @scroll.passive="onScroll()"
-          @wheel.passive="onWheel($event)"
-          @touchstart.passive="_touching = true"
-          @touchend.passive="touchEnd()"
-          @touchcancel.passive="touchEnd()"
+          @wheel="onWheel($event)"
           @mouseenter="pause(true)"
           @mouseleave="pause(false)"
           @focusin="pause(true)"
           @focusout="pause(false)"
-          @pointerdown="stop()"
+          @pointerdown="dragStart($event)"
+          @pointermove="dragMove($event)"
+          @pointerup="dragEnd($event)"
+          @pointercancel="dragCancel($event)"
         >
           <template x-for="(person, index) in people" :key="person.name">
             <button

@@ -12,8 +12,8 @@
 //   - service tile pattern + captions not clipped
 //   - team strips: auto-advance (375/768/1440 only), click opens one strip, open
 //     portrait in color, closed duotone; below sm a centered carousel whose open
-//     card is enlarged, sm..lg thin strips in a swipable row (the strip that
-//     settles at the left edge opens), lg+ the accordion
+//     card is enlarged, sm..lg thin strips in a row moved by swipes (a small swipe
+//     opens the neighbouring strip), lg+ the accordion
 //   - Fraunces/Manrope fonts actually load
 //   - no console errors/warnings, no failed (>=400) requests
 //   - dead anchors match EXPECTED_DEAD_ANCHORS (see below)
@@ -524,7 +524,7 @@ async function runWidth(browser, width, port) {
         rec.problems.push(`team carousel dots wrong (count ${carousel.dots}, current ${JSON.stringify(carousel.currentDots)})`);
     } else if (width < 1024) {
       // Tablet: thin strips in a row that does not fit; the open strip sits at
-      // the left edge, and a swipe that comes to rest opens the strip there.
+      // the left edge, and a sideways swipe opens the next or previous strip.
       const geometry = () =>
         page.evaluate(() => {
           const track = document.querySelector("#team .team-strips");
@@ -554,23 +554,56 @@ async function runWidth(browser, width, port) {
         rec.problems.push(`team strips: the open strip is not much wider than a closed one (${g.widths[2]} vs ${g.widths[3]}px)`);
       if (!(g.right[6] > g.innerWidth)) rec.problems.push("team strips: the last strips do not run off screen");
       if (g.dotsShown) rec.problems.push("team strips: carousel dots must be hidden from sm");
-      // A swipe that comes to rest with strip 1 at the left edge opens it.
+      // Swipes: the row is moved by JS (touch drag, trackpad wheel), never by
+      // native scrolling or snapping, so a small swipe opens the neighbouring
+      // strip instead of snapping past the end of the row.
+      const drag = (dx) =>
+        page.evaluate(async (dx) => {
+          const track = document.querySelector("#team .team-strips");
+          const r = track.getBoundingClientRect();
+          const x0 = r.left + r.width * 0.5;
+          const y = r.top + 60;
+          const fire = (type, x) =>
+            track.dispatchEvent(
+              new PointerEvent(type, { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, bubbles: true })
+            );
+          fire("pointerdown", x0);
+          for (let i = 1; i <= 6; i++) {
+            fire("pointermove", x0 + (dx * i) / 6);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          }
+          fire("pointerup", x0 + dx);
+        }, dx);
       await page.waitForTimeout(400);
-      await page.evaluate((offset) => {
-        const track = document.querySelector("#team .team-strips");
-        track.scrollTo({ left: track.scrollLeft + offset, behavior: "instant" });
-      }, g.offsets[1]);
+      // Regression: a small forward swipe from strip 0 opens strip 1 (it used to
+      // snap to the end of the row and open the last strip).
+      await page.evaluate(() => document.querySelectorAll("#team .team-strip")[0].click());
+      await page.waitForTimeout(1300);
+      await drag(-60);
+      await page.waitForTimeout(1300);
+      const small = await geometry();
+      if (small.open !== 1 || Math.abs(small.offsets[1]) > 3)
+        rec.problems.push(`team strips: a small forward swipe from strip 0 did not open strip 1 at the left edge (open ${small.open}, offset ${small.offsets[1]}px)`);
+      // A backward swipe from strip 2 opens strip 1.
+      await page.evaluate(() => document.querySelectorAll("#team .team-strip")[2].click());
+      await page.waitForTimeout(1300);
+      await drag(110);
       await page.waitForTimeout(1300);
       const after = await geometry();
       if (after.open !== 1 || Math.abs(after.offsets[1]) > 3)
         rec.problems.push(`team strips: a swipe to strip 1 did not open it at the left edge (open ${after.open}, offset ${after.offsets[1]}px)`);
-      // The row ends flush: a swipe to the end leaves the last strip
+      // A sideways trackpad swipe opens the next strip.
+      const box = await page.locator("#team .team-strips").boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + 60);
+      await page.mouse.wheel(120, 0);
+      await page.waitForTimeout(1500);
+      const wheeled = await geometry();
+      if (wheeled.open !== 2 || Math.abs(wheeled.offsets[2]) > 3)
+        rec.problems.push(`team strips: a sideways wheel swipe did not open strip 2 at the left edge (open ${wheeled.open}, offset ${wheeled.offsets[2]}px)`);
+      // The row ends flush: a long swipe to the end leaves the last strip
       // right-aligned (no empty space after it), and that strip is the open one.
-      await page.evaluate(() => {
-        const track = document.querySelector("#team .team-strips");
-        track.scrollTo({ left: track.scrollWidth, behavior: "instant" });
-      });
-      await page.waitForTimeout(1300);
+      await drag(-1200);
+      await page.waitForTimeout(1500);
       const end = await page.evaluate(() => {
         const track = document.querySelector("#team .team-strips");
         const strips = [...document.querySelectorAll("#team .team-strip")];

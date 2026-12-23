@@ -545,8 +545,9 @@ html.intro-skip .final-layer {
  *     little smaller and veiled.
  *   - `sm` up to `lg`: the desktop strips (thin closed strips with the name set
  *     vertically, one wide open strip), but in a row that does not fit: the
- *     strips that don't fit run off screen and the row is swipable. The strip
- *     that snaps to the left edge opens (see `teamStrips` in main.js). The
+ *     strips that don't fit run off screen and the row is swipable. A sideways
+ *     swipe opens the next or previous strip and the opened strip glides to
+ *     the left edge (see `teamStrips` in main.js; no native snapping). The
  *     last strip ends right-aligned, with no empty space after it.
  *   - `lg`+: a horizontal accordion that always fits, in the same visual
  *     language as the service image cards (1rem radius, hairline/25 border,
@@ -726,12 +727,14 @@ html.intro-skip .final-layer {
        last strip is right-aligned and no empty space is left beside it. */
     padding: 0.5rem var(--pad);
     scroll-padding-inline-start: var(--pad);
-  }
-
-  /* While main.js glides the row to a newly opened strip, native snapping
-     would fight it. */
-  .team-strips.is-pinning {
+    /* The row is moved by main.js only (drag, wheel, glide to the opened strip),
+       never by native scrolling or snapping: the snap points would come from
+       the current strip widths, which change as soon as a strip opens, so a
+       small swipe could snap past the end of the row. Vertical touch moves
+       still scroll the page. */
+    overflow-x: hidden;
     scroll-snap-type: none;
+    touch-action: pan-y;
   }
 
   .team-strip,
@@ -739,7 +742,6 @@ html.intro-skip .final-layer {
     display: block;
     flex: 0 0 var(--c);
     transform: none;
-    scroll-snap-align: start;
     transition: flex-basis 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 

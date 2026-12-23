@@ -622,13 +622,16 @@ document.addEventListener("alpine:init", () => {
   // Team: portrait strips, in three tiers (see the CSS comment):
   //   - below sm: a centered scroll-snap carousel of cards. The card nearest
   //     the middle is the "open" one (it enlarges, true color).
-  //   - sm to lg: thin strips with one wide open strip, in a swipable row that
-  //     does not fit. The strip that settles at the left edge after a swipe
-  //     opens; opening a strip (tap, swipe, auto-advance) glides it to the left
-  //     edge while it widens, so it never jumps. The row ends flush with the
-  //     page padding (no empty space after the last strip), so the last
-  //     strips cannot reach the left edge: scrolled to the end, the last
-  //     strip opens.
+  //   - sm to lg: thin strips with one wide open strip, in a row that does not
+  //     fit. The row is moved by this component only (no native scroll or
+  //     snap: the snap points would follow the strip widths, which change as a
+  //     strip opens, and a small swipe could snap past the end). A sideways
+  //     swipe (touch drag or trackpad) follows the finger, then opens the next
+  //     or previous strip (a longer swipe skips one strip per strip width).
+  //     Opening a strip (tap, swipe, auto-advance) glides it to the left edge
+  //     while it widens, so it never jumps. The row ends flush with the page
+  //     padding (no empty space after the last strip), so the last strips
+  //     cannot reach the left edge: they open with the row at its end.
   //   - lg+: a horizontal accordion that fits; hover opens a strip after a
   //     short intent delay on pointer devices, click and focus always do.
   // Every width auto-advances every 6 s while the strips are on screen. It
@@ -645,8 +648,11 @@ document.addEventListener("alpine:init", () => {
     _timer: null,
     _raf: 0,
     _pinRaf: 0,
-    _settle: null,
-    _touching: false,
+    _drag: null,
+    _dragEndAt: 0,
+    _wheel: null,
+    _wheelSum: 0,
+    _wheelTimer: null,
     _paused: false,
     _stopped: false,
     _visible: false,
@@ -703,6 +709,7 @@ document.addEventListener("alpine:init", () => {
     },
     // Click or focus on a card: an explicit choice.
     select(index) {
+      if (Date.now() - this._dragEndAt < 400) return;
       window.clearTimeout(this._intent);
       this.stop();
       this.goTo(index);
@@ -749,25 +756,18 @@ document.addEventListener("alpine:init", () => {
       const tail = 150;
       const t0 = performance.now();
       this._lockUntil = Date.now() + duration + tail + 400;
-      track.classList.add("is-pinning");
       const step = (now) => {
         const elapsed = now - t0;
         const t = duration ? Math.min(1, elapsed / duration) : 1;
         track.scrollLeft = start + (target() - start) * (1 - Math.pow(1 - t, 3));
         if (elapsed < duration + tail) this._pinRaf = window.requestAnimationFrame(step);
-        else track.classList.remove("is-pinning");
       };
       this._pinRaf = window.requestAnimationFrame(step);
     },
     // The user scrolled the row.
     onScroll() {
-      if (this.fits || Date.now() < this._lockUntil) return;
-      if (this.wide) {
-        // Strips: wait until the swipe has come to rest.
-        window.clearTimeout(this._settle);
-        this._settle = window.setTimeout(() => this._settleStrips(), 140);
-        return;
-      }
+      // Strips (sm and up) are moved by this component only; see dragMove.
+      if (this.wide || Date.now() < this._lockUntil) return;
       // Carousel: the card nearest the middle is the open one, live.
       window.cancelAnimationFrame(this._raf);
       this._raf = window.requestAnimationFrame(() => {
@@ -786,37 +786,81 @@ document.addEventListener("alpine:init", () => {
         this.open = best;
       });
     },
-    // The strip resting at the left edge opens.
-    _settleStrips() {
-      if (this.fits || this._touching || Date.now() < this._lockUntil) return;
+    // Strips (sm to lg): a sideways swipe moves the open strip by one, or by
+    // one per strip width for a long swipe, then the glide in goTo() does the
+    // rest. `distance` > 0 means the row was pulled forwards (towards the end).
+    _step(distance) {
       const track = this.$refs.track;
       const cards = track.querySelectorAll(".team-strip");
-      // Scrolled to the very end: the last strip is right-aligned and can never
-      // reach the left edge, so it is the one that opens.
-      if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) {
-        if (this.open !== cards.length - 1) this.goTo(cards.length - 1);
-        return;
-      }
-      const edge = track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
-      let best = 0;
-      let bestDistance = Infinity;
-      cards.forEach((card, i) => {
-        const distance = Math.abs(card.getBoundingClientRect().left - edge);
-        if (distance < bestDistance) {
-          best = i;
-          bestDistance = distance;
-        }
-      });
-      if (best !== this.open) this.goTo(best);
+      const last = cards.length - 1;
+      // A fully closed strip plus the gap: the distance covered per person.
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const pitch = Math.min(...[...cards].map((card) => card.getBoundingClientRect().width)) + gap;
+      if (Math.abs(distance) < 24) return this.goTo(this.open);
+      const n = Math.max(1, Math.round(Math.abs(distance) / pitch));
+      this.goTo(Math.max(0, Math.min(last, this.open + Math.sign(distance) * n)));
     },
-    touchEnd() {
-      this._touching = false;
-      this.onScroll();
+    _stripsTouch(event) {
+      return this.wide && !this.fits && event.pointerType !== "mouse";
+    },
+    // Touch drag on the strip row (pointer events; touch-action: pan-y keeps
+    // vertical page scrolling native). The row follows the finger.
+    dragStart(event) {
+      this.stop();
+      if (!this._stripsTouch(event)) return;
+      window.cancelAnimationFrame(this._pinRaf);
+      this._drag = { id: event.pointerId, x: event.clientX, left: this.$refs.track.scrollLeft, moved: false };
+    },
+    dragMove(event) {
+      const d = this._drag;
+      if (!d || event.pointerId !== d.id) return;
+      const dx = event.clientX - d.x;
+      if (!d.moved && Math.abs(dx) < 8) return;
+      d.moved = true;
+      this.$refs.track.scrollLeft = d.left - dx;
+    },
+    dragEnd(event) {
+      const d = this._drag;
+      if (!d || event.pointerId !== d.id) return;
+      this._drag = null;
+      if (!d.moved) return;
+      this._dragEndAt = Date.now();
+      this._step(d.x - event.clientX);
+    },
+    dragCancel(event) {
+      const d = this._drag;
+      if (!d || event.pointerId !== d.id) return;
+      this._drag = null;
+      if (d.moved) {
+        this._dragEndAt = Date.now();
+        this.goTo(this.open);
+      }
     },
     // A sideways wheel or trackpad swipe is an explicit choice; a vertical one
-    // is just the page scrolling past.
+    // is just the page scrolling past. In the strips tier the row follows the
+    // swipe and, once the wheel events (momentum included) stop, opens the next
+    // or previous strip. The sum keeps growing at the end of the row, so the
+    // last strips can be reached too.
     onWheel(event) {
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) this.stop();
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      this.stop();
+      if (!this.wide || this.fits) return;
+      event.preventDefault();
+      const track = this.$refs.track;
+      if (this._wheelTimer === null) {
+        window.cancelAnimationFrame(this._pinRaf);
+        this._wheel = track.scrollLeft;
+      }
+      const dx = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
+      this._wheelSum += dx;
+      track.scrollLeft = this._wheel + this._wheelSum;
+      window.clearTimeout(this._wheelTimer);
+      this._wheelTimer = window.setTimeout(() => {
+        const sum = this._wheelSum;
+        this._wheelTimer = null;
+        this._wheelSum = 0;
+        this._step(sum);
+      }, 160);
     },
     // Auto-advance control.
     pause(on) {
